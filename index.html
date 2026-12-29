@@ -139,6 +139,7 @@ select,input[type=number],input[type=search]{width:100%;min-height:48px;border-r
   </div>
   <div class="opts">
     <button class="main big" id="carGo">Empezar</button>
+    <button class="big" id="carFull" style="display:none;margin-top:10px">🎵 Escuchar entera</button>
     <div class="row">
       <div><label class="sm" for="carModo">Qué te pongo</label>
         <select id="carModo">
@@ -181,7 +182,7 @@ select,input[type=number],input[type=search]{width:100%;min-height:48px;border-r
   <button class="ghost" id="reset" style="width:100%">Empezar de cero en lo que tienes marcado</button>
   <p class="note" id="resetMsg"></p>
 </section>
-<p id="ver" style="text-align:center;font-size:12px;color:var(--mut);margin:24px 0 8px">Versión 22 · 9 dic</p>
+<p id="ver" style="text-align:center;font-size:12px;color:var(--mut);margin:24px 0 8px">Versión 23 · 29 dic</p>
 </main>
 
 <script>
@@ -419,6 +420,9 @@ const showScore=()=>{document.getElementById('carScore').textContent=(SES[1]+SES
 // «Solo escucho»: mazo barajado que no repite hasta que han salido todas
 // Ronda: cada Empezar baraja todas las canciones marcadas; no se repite ninguna hasta acabarlas
 let RDECK=null,RKEY='',CUR=null,LOOP=false,WANT=false;
+// «Escuchar entera»: 1 = pedido, 2 = sonando entera, 3 = seguir con la ronda
+let FST=0;const carFull=document.getElementById('carFull');
+carFull.onclick=()=>{if(FST===0)FST=1;else if(FST===2)FST=3};
 function deal(pool,base){
   const key=pool.map(s=>s.uid).sort().join(',');
   const byU=new Map(pool.map(s=>[s.uid,s]));
@@ -433,7 +437,7 @@ function deal(pool,base){
 const OBJ={todo:'ayt',at:'at',a:'a',t:'t',y:'y'};
 const objName=o=>({ayt:'el intérprete, el título y el año',at:'el intérprete y el título',ay:'el intérprete y el año',yt:'el título y el año',a:'el intérprete',t:'el título',y:'el año'}[o]||'la respuesta');
 carGo.onclick=async()=>{
-  if(running){running=false;synth&&synth.cancel();stopSong();if(CUR&&RDECK){RDECK.unshift(CUR);ROUND.left=RDECK.length}CUR=null;carGo.textContent='Empezar';carQ.textContent='Parado. Dale a Empezar y sigue por donde iba.';carA.textContent='';carStat('');wake(false);return}
+  if(running){running=false;synth&&synth.cancel();stopSong();carFull.style.display='none';FST=0;if(CUR&&RDECK){RDECK.unshift(CUR);ROUND.left=RDECK.length}CUR=null;carGo.textContent='Empezar';carQ.textContent='Parado. Dale a Empezar y sigue por donde iba.';carA.textContent='';carStat('');wake(false);return}
   if(!synth){carQ.textContent='Este navegador no puede hablar. Ábrelo en Chrome.';return}
   if(LOOP){WANT=true;carGo.textContent='…';return}
   running=true;LOOP=true;carMode=true;carGo.textContent='Parar';wake(true);
@@ -455,17 +459,26 @@ carGo.onclick=async()=>{
     document.getElementById('carRound').textContent='Canción '+(ROUND.n-ROUND.left)+' de '+ROUND.n;
     const A=s.a.replace(/\.$/,'');
     carA.textContent='';carStat('');
+    let full=false;
     if(m==='musica'){
       carQ.textContent='🎵';
       let ok=playSong(s)&&await waitPlaying(20000);
       if(ok){
         const end=Date.now()+seg;
-        while(running&&Date.now()<end){if(ytErr!=null)break;await wait(250)}
+        FST=0;carFull.textContent='🎵 Escuchar entera';carFull.style.display='';
+        while(running&&Date.now()<end&&FST===0){if(ytErr!=null)break;await wait(250)}
+        if(running&&FST===1){
+          full=true;FST=2;carFull.textContent='⏭ Seguir con la ronda';
+          carQ.textContent=s.t;carA.textContent=s.a+(y?' · '+y:'')+(CEDS.size>1?' · '+ED_NAME[s.ed]:'');carStat('Sonando entera');
+          while(running&&FST===2&&ytState!==0&&ytErr==null)await wait(250);
+        }
+        carFull.style.display='none';FST=0;
         stopSong();
       }else{stopSong()}
       if(!running)break;
       if(!ok){carStat('Esta canción no se puede poner aquí: te digo el título.');m='titulo';o=o.replace('t','')||'ay'}
     }
+    if(!full){
     let q='',a;
     if(m==='anyo'){q='Año '+y+'. Dime una canción del juego de ese año.';
       const mates=base.filter(x=>yrE(x)===y);a=(mates.length>1?'Hay '+mates.length+': ':'')+mates.map(x=>x.t+', de '+x.a).join('. ')+'.'}
@@ -506,6 +519,7 @@ carGo.onclick=async()=>{
     if(gr){gradeE(s,gr);SES[gr]++;showScore()}
     CUR=null;
     await wait(1200);
+    }else{CUR=null;carStat('');await wait(600)}
     if(running&&ROUND.left===0){
       beep();await wait(700);
       const tot=SES[1]+SES[2]+SES[3];
