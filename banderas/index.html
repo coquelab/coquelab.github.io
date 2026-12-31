@@ -35,6 +35,13 @@ main{max-width:620px;margin:0 auto;padding:18px 16px 40px}
 #ask{text-align:center;font-size:26px;font-weight:800;line-height:1.15;margin:4px 0 18px;text-wrap:balance}
 #txt{width:100%;min-height:56px;border-radius:12px;border:2px solid var(--line);background:var(--card);padding:0 14px;font-size:20px;font-weight:700}
 #txt::placeholder{color:var(--mut);font-weight:500}
+.wr{display:flex;gap:10px}.wr input{flex:1}
+#mic{flex:0 0 60px;min-height:56px;padding:0;display:grid;place-items:center;border:2px solid var(--line)}
+#mic svg{width:26px;height:26px}
+#mic[aria-pressed=true]{background:var(--sun);border-color:var(--sun);color:#12324a}
+#mic.on{animation:pul 1.1s ease-in-out infinite alternate}
+@keyframes pul{to{box-shadow:0 0 0 7px #ffc93c55}}
+#vmsg{color:var(--mut);font-size:15px;margin:8px 0 0}
 .row{display:flex;gap:10px;margin-top:10px}.row button{flex:1}
 .pri{background:var(--sun);color:#12324a}
 .ops{display:grid;gap:10px}
@@ -58,7 +65,7 @@ main{max-width:620px;margin:0 auto;padding:18px 16px 40px}
 #grid img{height:42px;width:auto;max-width:100%;object-fit:contain;box-shadow:0 0 0 1px var(--line)}
 #grid .d{display:flex;gap:3px}#grid .d i{width:9px;height:9px;border-radius:50%;background:var(--line)}#grid .d i.on{background:var(--ok)}
 #wipe{margin-top:22px;width:100%;color:var(--no);background:transparent;border:1px solid var(--line)}
-@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
 <body>
@@ -73,7 +80,8 @@ main{max-width:620px;margin:0 auto;padding:18px 16px 40px}
 <div class="pole" id="pole"><img id="flag" alt="Bandera que tienes que adivinar"></div>
 <div id="ask"></div>
 <form id="form" autocomplete="off">
-<input id="txt" type="text" aria-label="Nombre del país" placeholder="¿Qué país es?" autocapitalize="words" autocorrect="off" spellcheck="false" enterkeyhint="done">
+<div class="wr"><input id="txt" type="text" aria-label="Nombre del país" placeholder="¿Qué país es?" autocapitalize="words" autocorrect="off" spellcheck="false" enterkeyhint="done"><button type="button" id="mic" aria-pressed="false" aria-label="Contestar con la voz"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button></div>
+<p id="vmsg" role="status" hidden></p>
 <div class="row" id="btns"><button type="button" id="idk">No lo sé</button><button class="pri">Comprobar</button></div>
 </form>
 <div id="ops" class="ops"></div>
@@ -330,21 +338,21 @@ function head(){
   document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===st.m));
 }
 function round(){
-  clearTimeout(timer);head();
+  clearTimeout(timer);quiet();head();
   const p=st.m==='p';$('game').hidden=p;$('prog').hidden=!p;if(p){grid();return}
   done=false;cur=pick();last.push(cur.c);if(last.length>3)last.shift();
   $('res').hidden=true;$('next').hidden=true;
   const s=st.m==='s',w=st.m==='w';
   $('pole').hidden=s;$('ask').hidden=!s;$('form').hidden=!w;$('btns').hidden=false;$('ops').hidden=w;
   if(!s){$('flag').removeAttribute('src');$('flag').src=src(cur.c)}else $('ask').textContent='¿Cuál es la de '+cur.n+'?';
-  if(w){$('txt').value='';if(started)$('txt').focus({preventScroll:true})}
+  if(w){$('txt').value='';tries=0;if(voice)listen();else if(started)$('txt').focus({preventScroll:true})}
   else{
     const o=shuf([cur,...near(cur,3)]);$('ops').className='ops'+(s?' fl':'');
     $('ops').innerHTML=o.map((q,i)=>`<button data-c="${q.c}"${s?` aria-label="Opción ${i+1}"`:''}>${s?`<img src="${src(q.c)}" alt="">`:q.n}</button>`).join('');
   }
 }
 function answer(p){
-  if(done)return;done=true;started=true;
+  if(done)return;done=true;started=true;quiet();
   const ok=p===cur,old=st.l[cur.c];
   st.l[cur.c]=ok?Math.min(MAX,old===undefined?(st.m==='w'?2:1):old+1):0;
   st.r=ok?st.r+1:0;st.b=Math.max(st.b,st.r);save();head();
@@ -356,10 +364,43 @@ function answer(p){
     if(m.length)h+=`<p>${p?'La que has puesto es esta:':'No la confundas con:'}</p><div class="minis">${m.map(q=>`<figure><img src="${mini(q.c)}" alt="">${q.n}</figure>`).join('')}</div>`;
   }
   $('res').innerHTML=h;$('res').hidden=false;$('next').hidden=false;
-  if(ok)timer=setTimeout(round,1500);else $('next').scrollIntoView({block:'nearest'});
+  if(ok)timer=setTimeout(round,1500);else if(voice&&st.m==='w')timer=setTimeout(round,4500);
+  if(!ok) $('next').scrollIntoView({block:'nearest'});
 }
 function grid(){
   $('grid').innerHTML=zone().map(p=>{const l=st.l[p.c]||0;return`<button data-c="${p.c}" aria-label="Ver nombre"><img loading="lazy" src="${mini(p.c)}" alt=""><span class="d">${[1,2,3].map(i=>`<i class="${l>=i?'on':''}"></i>`).join('')}</span><span class="n" hidden>${p.n}</span></button>`}).join('');
+}
+/* --- voz --- */
+let voice=false,rec=null,tries=0;
+const vmsg=t=>{$('vmsg').textContent=t;$('vmsg').hidden=!t};
+function quiet(){const r=rec;rec=null;$('mic').classList.remove('on');vmsg('');if(r)try{r.abort()}catch(e){}}
+function setVoice(on){voice=on;$('mic').setAttribute('aria-pressed',on);$('txt').placeholder=on?'Di el país…':'¿Qué país es?';if(!on)quiet()}
+function spoken(s){
+  const g=guess(s);if(g)return g;
+  const w=norm(s).split(' ');
+  for(let n=w.length-1;n>0;n--)for(let i=0;i+n<=w.length;i++){const k=w.slice(i,i+n).join(' '),p=P.find(q=>q.k.includes(k));if(p)return p}
+  return null;
+}
+function heard(alts){
+  if(alts.some(a=>/^(no lo se|no se|ni idea|paso|siguiente)$/.test(norm(a)))){answer(null);return}
+  const f=alts.map(spoken).filter(Boolean);
+  if(f.length){answer(f.includes(cur)?cur:f[0]);return}
+  again('He entendido «'+alts[0]+'» y no me suena. Dilo otra vez.');
+}
+function again(t){if(++tries<3){listen();vmsg(t)}else{setVoice(false);vmsg('He dejado de escuchar. Toca el micro para seguir.')}}
+function listen(){
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SR){setVoice(false);vmsg('Este navegador no deja contestar con la voz. Prueba con Chrome.');return}
+  quiet();const r=rec=new SR();let got=false;
+  r.lang='es-ES';r.interimResults=true;r.maxAlternatives=5;
+  r.onstart=()=>{if(rec===r)$('mic').classList.add('on')};
+  r.onresult=e=>{if(rec!==r||got)return;const x=e.results[e.results.length-1],a=[...x].map(y=>y.transcript.trim()).filter(Boolean);
+    if(!a.length)return;$('txt').value=a[0];if(x.isFinal){got=true;rec=null;$('mic').classList.remove('on');try{r.stop()}catch(_){}heard(a)}};
+  r.onerror=e=>{if(rec!==r)return;
+    if(e.error==='not-allowed'||e.error==='service-not-allowed'){setVoice(false);vmsg('No tengo permiso para usar el micro. Dáselo en el candado de la barra de direcciones y toca otra vez.')}
+    else if(e.error==='network'||e.error==='audio-capture'||e.error==='language-not-supported'){setVoice(false);vmsg(e.error==='network'?'Para la voz hace falta internet.':'No he podido usar el micro.')}};
+  r.onend=()=>{if(rec!==r)return;rec=null;$('mic').classList.remove('on');again('No te he oído. Dilo otra vez.')};
+  try{r.start()}catch(e){setVoice(false);vmsg('No he podido usar el micro.')}
 }
 let started=false;
 $('form').addEventListener('submit',e=>{e.preventDefault();if(done){round();return}
@@ -367,6 +408,9 @@ $('form').addEventListener('submit',e=>{e.preventDefault();if(done){round();retu
   const g=guess(s);
   if(!g){$('res').innerHTML='<span class="k no">No reconozco ese país.</span><p>Míralo y prueba otra vez, o pulsa «No lo sé».</p>';$('res').hidden=false;return}
   answer(g)});
+$('mic').addEventListener('click',()=>{started=true;tries=0;if(voice){setVoice(false);return}$('txt').blur();setVoice(true);if(done)round();else listen()});
+$('txt').addEventListener('focus',()=>{if(voice)setVoice(false)});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&voice)setVoice(false)});
 $('idk').addEventListener('click',()=>answer(null));
 $('ops').addEventListener('click',e=>{const b=e.target.closest('button');if(b)answer(BY[b.dataset.c])});
 $('next').addEventListener('click',round);
