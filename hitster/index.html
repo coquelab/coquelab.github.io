@@ -1,0 +1,601 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Entrenador Hitster Original</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Archivo:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#fff4f8,#160810);--ink:light-dark(#1d0712,#fdeef4);--mut:light-dark(#7a4a5e,#c79aae);
+--pk:#e8005a;--pk2:light-dark(#ffd0e1,#4a1029);--yl:#ffd23f;--line:light-dark(#f1c3d5,#3b1424);--card:light-dark(#fff,#24101a);
+--ok:#0a8f5a;--mid:#d98a00;--bad:#d1263b}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;border-radius:14px;min-height:48px;padding:10px 16px;font-weight:800;background:var(--pk2);color:var(--ink)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--yl);outline-offset:2px}
+button.main{background:var(--pk);color:#fff}
+button.ghost{background:transparent;border:2px solid var(--line)}
+header{background:var(--pk);color:#fff;padding:14px max(4vw,14px) 0}
+.top{display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap;max-width:760px;margin:0 auto}
+h1{font:400 clamp(24px,6vw,34px)/1.05 'Archivo Black',sans-serif;margin:0}
+.edsel{font:400 clamp(22px,5.5vw,32px)/1.1 'Archivo Black',sans-serif;background:transparent;color:#fff;border:0;border-bottom:3px solid rgba(255,255,255,.5);border-radius:0;padding:2px 28px 2px 0;min-height:44px;appearance:none;-webkit-appearance:none;background-image:linear-gradient(45deg,transparent 50%,#fff 50%),linear-gradient(135deg,#fff 50%,transparent 50%);background-position:calc(100% - 12px) 55%,calc(100% - 4px) 55%;background-size:8px 8px;background-repeat:no-repeat;max-width:100%}
+.edsel option{color:#1d0712;font:16px Archivo,sans-serif}
+.edchips{display:flex;gap:6px;flex-wrap:wrap;max-width:760px;margin:10px auto 0}
+.edchips button{min-height:38px;padding:4px 14px;border-radius:99px;background:transparent;border:2px solid rgba(255,255,255,.6);color:#fff;font-size:15px}
+.edchips button.on{background:#fff;color:var(--pk);border-color:#fff}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.prog{font-weight:600;font-size:14px;opacity:.9}
+.bar{height:8px;background:rgba(255,255,255,.3);border-radius:8px;max-width:760px;margin:10px auto 0;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--yl);width:0;transition:width .4s}
+nav{display:flex;gap:4px;max-width:760px;margin:12px auto 0}
+nav button{flex:1;padding:10px 4px;font-size:clamp(13px,3.6vw,16px);border-radius:14px 14px 0 0;background:rgba(255,255,255,.18);color:#fff;min-height:46px}
+nav button[aria-selected=true]{background:var(--bg);color:var(--ink)}
+main{max-width:760px;margin:0 auto;padding:16px max(4vw,14px) 40px}
+.view{display:none}.view.on{display:block}
+.chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;margin-bottom:10px}
+.chips button{flex:none;min-height:40px;padding:6px 12px;font-size:14px;border-radius:99px;background:transparent;border:2px solid var(--line)}
+.chips button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.row>*{flex:1 1 140px}
+label.sm{font-size:14px;color:var(--mut);font-weight:600}
+select,input[type=number],input[type=search]{width:100%;min-height:48px;border-radius:12px;border:2px solid var(--line);background:var(--card);padding:8px 12px;font-size:16px}
+/* reproductor tapado */
+.ytwrap{position:relative;width:200px;height:200px;margin:0 auto 12px;border-radius:50%;overflow:hidden}
+.ytwrap.off{position:absolute;left:-9999px;top:0}
+.ytwrap iframe,#ytp{width:200px;height:200px}
+.ytcover{position:absolute;inset:0;background:radial-gradient(circle,#1d0712 0 9%,var(--pk) 10% 30%,#1d0712 31% 33%,var(--pk) 34% 52%,#1d0712 53% 55%,var(--pk) 56%);display:grid;place-items:center;color:#fff;font-weight:800;font-size:13px;text-align:center;padding:30px}
+.ytwrap.play .ytcover{animation:spin 3s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.ytst{text-align:center;font-size:14px;color:var(--mut);min-height:22px;margin:-6px 0 8px}
+/* carta */
+.stage{perspective:1400px;margin:14px 0}
+.card{position:relative;height:clamp(300px,62vw,380px);transform-style:preserve-3d;transition:transform .55s cubic-bezier(.3,.7,.2,1)}
+.card.flip{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;border-radius:26px;backface-visibility:hidden;padding:22px;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden}
+.front{background:var(--card);border:3px solid var(--pk);box-shadow:0 14px 0 -6px var(--pk2)}
+.back{transform:rotateY(180deg);background:linear-gradient(150deg,#ff2a78,#c8004c 60%,#8f0038);color:#fff;text-align:center;box-shadow:0 14px 0 -6px var(--pk2)}
+.num{font-size:13px;font-weight:800;color:var(--mut);display:flex;justify-content:space-between;gap:8px}
+.back .num{color:rgba(255,255,255,.8)}
+.q{font:400 clamp(22px,5.4vw,32px)/1.12 'Archivo Black',sans-serif;text-wrap:balance}
+.qs{color:var(--mut);font-weight:600}
+.yr{font:400 clamp(72px,22vw,120px)/1 'Archivo Black',sans-serif;letter-spacing:-2px}
+.yr.unk{font-size:clamp(26px,7vw,36px);letter-spacing:0}
+.bt{font-size:clamp(19px,4.6vw,24px);font-weight:800;line-height:1.15}
+.ba{font-size:17px;opacity:.92}
+.tag{display:inline-block;background:var(--yl);color:#1d0712;font-size:12px;font-weight:800;border-radius:99px;padding:2px 10px}
+.acts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.acts.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.g1{background:var(--ok);color:#fff}.g2{background:var(--mid);color:#fff}.g3{background:var(--bad);color:#fff}
+.verdict{min-height:28px;font-weight:800;text-align:center;margin:8px 0}
+.ans{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;margin-top:10px}
+.note{font-size:14px;color:var(--mut)}
+.car{background:var(--card);border:3px solid var(--pk);border-radius:26px;padding:22px;text-align:center;min-height:220px;display:flex;flex-direction:column;justify-content:center;gap:10px}
+.car .q{font-size:clamp(26px,7vw,40px)}
+.big{width:100%;min-height:72px;font-size:22px;border-radius:20px}
+.opts{display:grid;gap:12px;margin-top:14px}
+.list{list-style:none;padding:0;margin:10px 0}
+.list li{display:grid;grid-template-columns:3.4em minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.list .y{font:400 18px 'Archivo Black',sans-serif;color:var(--pk)}
+.list .y.u{color:var(--mut);font-size:14px}
+.list b{display:block;line-height:1.2}
+.list span{font-size:14px;color:var(--mut)}
+.lv{font-size:12px;font-weight:800;border-radius:99px;padding:2px 8px;background:var(--pk2);white-space:nowrap}
+.cy{font:400 22px 'Archivo Black',sans-serif;color:var(--pk);margin:16px 0 4px;position:sticky;top:0;background:var(--bg);padding:4px 0}
+.cl{list-style:none;padding:0;margin:0}.cl li{padding:6px 0;border-bottom:1px solid var(--line);line-height:1.25}.cl b{font-weight:800}.cl span{color:var(--mut)}
+.edit{display:flex;gap:6px;margin-top:6px}
+.edit input{max-width:110px;min-height:40px}
+.edit button{min-height:40px;padding:6px 12px}
+@media (prefers-reduced-motion:reduce){.card{transition:none}.ytwrap.play .ytcover{animation:none}}
+</style>
+</head>
+<body>
+<header>
+  <div class="top"><h1>Hitster</h1><div class="prog" id="prog"></div></div>
+  <div class="edchips" id="edchips" role="group" aria-label="Ediciones"></div>
+  <div class="bar"><i id="pbar"></i></div>
+  <nav role="tablist">
+    <button role="tab" data-v="coche" aria-selected="true">Coche</button>
+    <button role="tab" data-v="canciones" aria-selected="false">Canciones</button>
+    <button role="tab" data-v="lista" aria-selected="false">Progreso</button>
+    <button role="tab" data-v="estudio" aria-selected="false">Estudio</button>
+  </nav>
+</header>
+<main>
+<div class="ytwrap" id="ytwrap"><div id="ytp"></div><div class="ytcover" id="ytcover"></div></div>
+<div class="ytst" id="ytst" aria-live="polite"></div>
+
+<section class="view" id="estudio">
+  <div class="chips" id="decs"></div>
+  <div class="row">
+    <div><label class="sm" for="modo">Qué te pregunto</label>
+      <select id="modo">
+        <option value="musica">Suena la canción: adivina todo</option>
+        <option value="titulo">Te digo el título: intérprete y año</option>
+        <option value="artista">Te digo el intérprete: título y año</option>
+        <option value="ambos">Te digo título e intérprete: el año</option>
+      </select></div>
+  </div>
+  <div class="stage"><div class="card" id="card">
+    <div class="face front" id="front"></div>
+    <div class="face back" id="back"></div>
+  </div></div>
+  <div id="ctrl"></div>
+  <div class="verdict" id="verdict" aria-live="polite"></div>
+  <p class="note">Las que fallas vuelven pronto y las que clavas, cada vez menos. Tu progreso se guarda en este móvil.</p>
+</section>
+
+<section class="view on" id="coche">
+  <div class="car">
+    <div class="qs">Modo manos libres</div>
+    <div class="q" id="carQ">Pongo la canción, te dejo pensar y te digo la solución.</div>
+    <div class="qs" id="carA"></div>
+    <div class="qs" id="carSt" aria-live="polite" style="font-size:14px"></div>
+    <div class="qs" id="carRound" style="font-size:14px;font-weight:800"></div>
+    <div class="qs" id="carScore" style="font-size:14px"></div>
+  </div>
+  <div class="opts">
+    <button class="main big" id="carGo">Empezar</button>
+    <button class="big" id="carFull" style="display:none;margin-top:10px">🎵 Escuchar entera</button>
+    <div class="row">
+      <div><label class="sm" for="carModo">Qué te pongo</label>
+        <select id="carModo">
+          <option value="musica">Suena la canción</option>
+          <option value="titulo">Te digo el título</option>
+          <option value="artista">Te digo el intérprete</option>
+          <option value="ambos">Te digo título e intérprete</option>
+          <option value="anyo">Te digo el año (tú, una canción)</option>
+        </select></div>
+      <div><label class="sm" for="carSeg">Cuánto suena la canción</label>
+        <select id="carSeg"><option value="10">10 s</option><option value="15" selected>15 s</option><option value="25">25 s</option><option value="40">40 s</option></select></div>
+    </div>
+    <div class="row">
+      <div><label class="sm" for="carPausa">Tiempo para contestar</label>
+        <select id="carPausa"><option value="4">4 s</option><option value="6" selected>6 s</option><option value="9">9 s</option><option value="13">13 s</option></select></div>
+    </div>
+    <div><div class="sm" id="carDecL" style="font-size:14px;color:var(--mut);font-weight:600">Décadas (puedes marcar varias)</div><div class="chips" id="carDec" role="group" aria-labelledby="carDecL" style="flex-wrap:wrap"></div></div>
+    <div class="row">
+      <div><label class="sm" for="carMic">Contestar hablando</label>
+        <select id="carMic"><option value="0">No, solo escucho</option><option value="1">Sí, me corrige</option></select></div>
+      <div><label class="sm" for="carObj">Qué adivinas</label>
+        <select id="carObj"><option value="todo">Todo: intérprete, título y año</option><option value="at">Intérprete y título</option><option value="a">Solo el intérprete</option><option value="t">Solo el título</option><option value="y">Solo el año</option></select></div>
+    </div>
+    <p class="note">Deja la pantalla encendida: si se apaga, Android corta el sonido. En «Qué adivinas» eliges lo que tienes que acertar: solo te lo dice al empezar y luego te da la solución solo de eso. Con «Contestar hablando», di la respuesta en voz alta (el año, como «ochenta y cuatro» o «1984»); el título y el intérprete no hace falta decirlos exactos. La primera vez Chrome te pedirá permiso para el micrófono.</p>
+  </div>
+</section>
+
+<section class="view" id="canciones">
+  <input type="search" id="cbuscar" placeholder="Buscar título, intérprete o año" aria-label="Buscar canción">
+  <div class="chips" id="cdec" role="group" aria-label="Décadas" style="flex-wrap:wrap;margin-top:10px"></div>
+  <p class="note" id="ccount"></p>
+  <div id="clist"></div>
+</section>
+
+<section class="view" id="lista">
+  <input type="search" id="buscar" placeholder="Buscar título, intérprete o año" aria-label="Buscar">
+  <div class="chips" id="lfil" style="margin-top:10px"></div>
+  <ul class="list" id="ul"></ul>
+  <p class="note">Una canción cuenta como <b>dominada</b> cuando la aciertas tres veces (nivel 3 de 5). Si fallas, baja de nivel.</p>
+  <button class="ghost" id="reset" style="width:100%">Empezar de cero en lo que tienes marcado</button>
+  <p class="note" id="resetMsg"></p>
+</section>
+<p id="ver" style="text-align:center;font-size:12px;color:var(--mut);margin:24px 0 8px">Versión 23 · 29 dic</p>
+</main>
+
+<script>
+const EDS={"original":[["Saca el güisqui, cheli","Desmadre 75",1998,0,"t_Nt3CTxZyU"],["Sweet Child O' Mine","Guns N' Roses",1987,0,"oMfMUfgjiLg"],["Under Pressure","Queen & David Bowie",1981,0,"BaxnrepwXck"],["Quisiera ser","Dúo Dinámico",1961,0,"ym2qIvRYPTw"],["Cómo te atreves","Morat",2016,0,"oqaU8MvuyyU"],["I'm an Albatraoz","AronChupa & Little Sis Nora",2014,0,"5Kxcm3249HM"],["Dilemma","Nelly & Kelly Rowland",2002,0,"HTiLJAeYTQY"],["Nothing Compares 2 U","Sinéad O'Connor",1990,0,"BqXCpmHPss8"],["Ice Ice Baby","Vanilla Ice",1990,0,"jewmMjnbfzE"],["Amor, amor","Lolita",1975,0,"7cD4JbcTYB0"],["With a Little Help from My Friends","Joe Cocker",1968,0,"eXV4WyQMHFM"],["Lambada","Kaoma",1989,0,"WMT5XzXFhUs"],["Self Control","Laura Branigan",1984,0,"Ucmo6hDZRSY"],["Dancing in the Dark","Bruce Springsteen",1984,0,"nCFTL4IO6t4"],["Bailar pegados","Sergio Dalma",1991,0,"zzNZIWHMA38"],["Caminando por la vida","Melendi",2005,0,"d-4hcL6S57s"],["Africa","Toto",1982,0,"QAo_Ycocl1E"],["She Drives Me Crazy","Fine Young Cannibals",1988,0,"bYzfiTdrgRU"],["La isla del amor","Demarco Flamenco & Maki",2017,0,"chyUANmB9VM"],["(What a) Wonderful World","Sam Cooke",1960,0,"k7QNc9rrDhk"],["La bicicleta","Carlos Vives & Shakira",2016,0,"ouyuOt3AbeA"],["Scars to Your Beautiful","Alessia Cara",2015,0,"EDRBluZnyys"],["Dile","Luis Aguilé",1961,1,"xaNgBb0K1ZY"],["Call Me Maybe","Carly Rae Jepsen",2011,0,"r4gvDk7jWpA"],["Se fue","Laura Pausini",1994,0,"g-GBiuujmL8"],["Wonderwall","Oasis",1995,0,"hpSrLjc5SMs"],["Cheap Thrills","Sia",2016,0,"o56_3fCPlu8"],["Super Freak","Rick James",1981,0,"XgGI3gN_HyE"],["Hey Ya!","Outkast",2003,0,"voP2ynsSwzc"],["I Can Help","Billy Swan",1974,0,"BdZZeU8Vf3E"],["Colgando en tus manos","Carlos Baute & Marta Sánchez",2008,0,"RYJb7K5Ys4g"],["Black Is Black","Los Bravos",1966,0,"f-0mQjNKTlA"],["We Are Family","Sister Sledge",1979,0,"jdsqht1m1rE"],["Un ramito de violetas","Cecilia",1974,0,"5ruY0Mt3d3k"],["Soy rebelde","Jeanette",1971,0,"PP7BCnM2yJk"],["Gloria","Umberto Tozzi",1979,0,"9NK3f9-Y8m4"],["(I've Had) The Time of My Life","Bill Medley & Jennifer Warnes",1987,0,"iF-hkKK2f-A"],["Celebration","Kool & The Gang",1980,0,"TBS6gAtj8gE"],["Shout","Tears for Fears",1984,0,"bki8S5KaYY0"],["bad guy","Billie Eilish",2019,0,"ZD6rXLXZOEI"],["Everybody Hurts","R.E.M.",1992,0,"tKRznjaIIyw"],["Resistiré","Dúo Dinámico",1988,0,"DpQyuMPrhog"],["Dime que me quieres","Tequila",1980,0,"2AJKPKTzuOY"],["Pájaros de barro","Manolo García",1998,0,"J6Oat4g7Ftw"],["When a Man Loves a Woman","Percy Sledge",1966,0,"dsQriJbxYBU"],["Marta, Sebas, Guille y los demás","Amaral",2005,0,"dmrn6Jn11R0"],["Libre","Nino Bravo",1972,0,"F3DIGmi1L0I"],["Bitter Sweet Symphony","The Verve",1997,0,"h28uCNZ6bw8"],["I Wanna Dance with Somebody","Whitney Houston",1987,0,"6xzN8Nt0Pok"],["Zapatillas","El Canto del Loco",2005,0,"iCSD5sAYCdA"],["Guajira Guantanamera","Joseíto Fernández",1929,0,"ySWDDK6qVwI"],["Mi gente","J Balvin & Willy William",2017,0,"1yli13Jw4pI"],["Waka Waka (Esto es África)","Shakira",2010,0,"Z_slTWayFK0"],["It's a Heartache","Bonnie Tyler",1977,0,"2PTsIjMAwGo"],["La felicidad","Palito Ortega",1967,0,"O0pYHtKA2PE"],["Malo","Bebe",2011,0,"b8RCJyTdH14"],["Cotton Eye Joe","Rednex",1994,0,"JVzw6PDDoec"],["Wrecking Ball","Miley Cyrus",2013,0,"iqXxfOnk-Z4"],["Barbie Girl","Aqua",1997,0,"77zog6Up_Yg"],["All About That Bass","Meghan Trainor",2014,0,"Fccz4gz5erM"],["Un rayo de sol","Los Diablos",1970,0,"A9d_lErevhU"],["I Got You Babe","Sonny & Cher",1965,0,"r3BWaRkJ58M"],["Vivir así es morir de amor","Camilo Sesto",1978,0,"ZV6B2ZAGKLU"],["Yes Sir, I Can Boogie","Baccara",1977,0,"hneWIFDM08o"],["Bailando","Enrique Iglesias",2014,0,"BdP1voaDKEE"],["Fireflies","Owl City",2009,0,"KWLGyeg74es"],["Genie in a Bottle","Christina Aguilera",1999,0,"yz4me7Vwr1w"],["The Best","Tina Turner",1989,0,"-A9AXVh4TsY"],["My Heart Will Go On","Céline Dion",1997,0,"Siz-xBfIqpg"],["Volando voy","Kiko Veneno",1994,0,"L8mRVciW1ls"],["Danza Kuduro","Don Omar & Lucenzo",2010,0,"9QiyJbutOn0"],["Firework","Katy Perry",2010,0,"O1M8Sl0Ab_U"],["Knock on Wood","Amii Stewart",1979,0,"HJV-5T3vkDw"],["Chacachá del tren","Hermanas Fleta",1958,1,"O2jOwLFLjZM"],["Don't Go","Yazoo",1982,0,"Wg6VS3OL06Q"],["La donna è mobile (Rigoletto)","Enrico Caruso",1908,0,"YeGc9BGe1ao"],["Despacito","Luis Fonsi & Daddy Yankee",2017,0,"FWOXAPI5kZg"],["Smells Like Teen Spirit","Nirvana",1991,0,"ljUtuoFt-8c"],["Me gustas mucho","Rocío Dúrcal",1978,0,"WyS4hO8Zwa4"],["Hay que venir al sur","Raffaella Carrà",1978,0,"7GQxiyP0hhI"],["Lola","The Kinks",1970,0,"SJPCeUAV23I"],["Lo que pasó, pasó","Daddy Yankee",2004,0,"fHwbnAeJ6EA"],["In the Mood","Glenn Miller Orchestra",1939,0,"miumYj74buc"],["Amante bandido","Miguel Bosé",1984,0,"Cwc9HjtGrg8"],["Closer","The Chainsmokers & Halsey",2016,0,"u-YGV5xt-jk"],["World, Hold On","Bob Sinclar",2006,0,"9bfP5pL8bAs"],["I Like to Move It","Reel 2 Real",1994,0,"_NkpHLq76ro"],["Tu enemigo","Pablo López & Juanes",2015,0,"PvyRtnMsRNw"],["Friday I'm in Love","The Cure",1992,0,"_1RYVmLFaK8"],["Tengo una debilidad","Antonio Machín",1961,0,"JMGZTUr0TkA"],["Salta","Tequila",1981,0,"0fVw96uExEM"],["No me importa nada","Luz Casal",1989,0,"saGVUfqTZZY"],["Never Ending Story","Limahl",1984,0,"A9xsPMCGbhM"],["Mi carro","Manolo Escobar",1969,0,"gjmgAt6tThM"],["Aquí no hay playa","The Refrescos",1989,0,"Qbx3KuZWyo0"],["Fly Away","Lenny Kravitz",1998,0,"2KeFjLDkOrI"],["All That She Wants","Ace of Base",1992,0,"wXbPo9fYf2E"],["Lean On","Major Lazer, DJ Snake & MØ",2015,0,"wjbqL1WLa14"],["Lovefool","The Cardigans",1996,0,"c0fHs7THj4k"],["Mi gran noche","Raphael",1967,0,"P79NZJBjxgM"],["La revolución sexual","La Casa Azul",2007,0,"1gkcxecaC34"],["Flashdance... What a Feeling","Irene Cara",1983,0,"xuHwv07G3qE"],["A Thousand Miles","Vanessa Carlton",2002,0,"PNoIn1WKiEc"],["Veneno en la piel","Radio Futura",1990,0,"YOGMh4_jr48"],["Soy minero","Antonio Molina",1955,0,"N74V2Q1YDyw"],["Qué hace una chica como tú en un sitio como este","Burning",1978,0,"mTSzJCUX95E"],["Macarena","Los del Río",1993,0,"turDiJFTgFw"],["More Than a Feeling","Boston",1976,0,"ufQUxoidxkM"],["Me cuesta tanto olvidarte","Mecano",1986,0,"Mm6acnno7ZM"],["El reloj","Los Tres Caballeros",1957,0,"p3T5REvJKkw"],["Chica ye-yé","Concha Velasco",1965,0,"dONRoj9KTXk"],["Toosie Slide","Drake",2020,0,"eqMj9DTQcAQ"],["See You Again","Wiz Khalifa & Charlie Puth",2015,0,"-SomNSTu1Tc"],["Jailhouse Rock","Elvis Presley",1957,0,"ppMZxuZ1lLg"],["Malamente","Rosalía",2018,0,"mw2XM-PSqXY"],["The Twist","Chubby Checker",1960,0,"F6oAiPQr6e8"],["La camisa negra","Juanes",2005,0,"7fwUH0oRmkQ"],["Que nadie","Manuel Carrasco & Malú",2009,0,"OkSNBGGuwy4"],["Cuéntame","Fórmula V",1969,0,"uYEXGPzf5Rs"],["I Got You (I Feel Good)","James Brown",1965,0,"iSLwVaebsJg"],["Cuando me siento bien","Efecto Pasillo",2015,0,"mICFXTn3oVM"],["Mercy","Duffy",2008,0,"ltzH6TbAu98"],["El baúl de los recuerdos","Karina",1969,0,"uJW3ET2yggU"],["The Lazy Song","Bruno Mars",2010,0,"lBOnj7sFjRc"],["Estando contigo","Conchita Bautista",1961,0,"QvKvTWFFekI"],["La puerta de Alcalá","Ana Belén & Víctor Manuel",1986,0,"2POqZrLLIZY"],["Oops!... I Did It Again","Britney Spears",2000,0,"wsHbHR3Os6U"],["You Can Get It If You Really Want","Jimmy Cliff",1972,0,"Jg7qsW8qboE"],["It's My Life","Bon Jovi",2000,0,"B4KCdo4NYI4"],["Eloise","Tino Casal",1987,0,"YY4WwlSwOqA"],["¿Y cómo es él?","José Luis Perales",1982,0,"f9sGyvLfQk4"],["Call on Me","Eric Prydz",2004,0,"lw3iCVeTe30"],["Rosas","La Oreja de Van Gogh",2000,0,"jwV_3cCNapk"],["Like a Prayer","Madonna",1989,0,"ilottRbDnGY"],["Vivir sin aire","Maná",1992,0,"4B-o8H7xDSk"],["Killing Me Softly with His Song","Fugees",1996,0,"H-RBJNqdnoM"],["Bailando","Alaska y los Pegamoides",1982,0,"CjFEwfv3HqE"],["High","María Becerra, TINI & Lola Índigo",2020,0,"hbqs3vtCCpU"],["Right Here Waiting","Richard Marx",1989,0,"lyGQD1cH4xI"],["No controles","Olé Olé",1983,0,"-f7rxLYiLWY"],["Flying Free","Pont Aeri & Marian Dacal",1999,0,"0wUREhUXADI"],["One More Time","Daft Punk",2000,0,"WYhv-hR6Q2U"],["Mambo No. 5","Lou Bega",1999,0,"RUBvqz3ozv8"],["Bésame mucho","Emilio Tuero",1941,1,"et-lPU-Vy7g"],["Para no verte más","La Mosca Tsé-Tsé",1999,0,"myW8YuosTq4"],["Surfin' U.S.A.","The Beach Boys",1963,0,"sT8FTWrYG6A"],["Nel blu dipinto di blu (Volare)","Domenico Modugno",1958,0,"qWbfnPjwmc4"],["Dákiti","Bad Bunny & Jhayco",2020,0,"2x9aY0QJR04"],["Tú me dejaste de querer","C. Tangana, Niño de Elche & La Húngara",2020,0,"b1Wv72nYJwA"],["Vivir mi vida","Marc Anthony",2013,0,"79OxD7KNlYw"],["Work","Rihanna & Drake",2016,0,"OUzOtZ7NPEo"],["Sobreviviré","Mónica Naranjo",2000,0,"mfPltrjRiEk"],["Carolina","M-Clan",2001,0,"Yo7SJEDYf_k"],["Don't Leave Me This Way","Thelma Houston",1976,0,"rUdw7V-FC_Q"],["Disco Inferno","The Trammps",1976,0,"MCxMBmKG-SE"],["Usted","Juan Magán & Mala Rodríguez",2018,0,"D4sz68xLMJc"],["Torn","Natalie Imbruglia",1997,0,"dGJfoztZhuQ"],["Gimme Hope Jo'anna","Eddy Grant",1988,0,"ZTGOAFXUEyI"],["Piano Man","Billy Joel",1973,0,"LLbew85exp0"],["Get Back","The Beatles",1969,0,"IKJqecxswCA"],["Eres tú","Mocedades",1973,0,"Tw69WAn2-_0"],["Born to Be Alive","Patrick Hernandez",1979,0,"vb5a-GYty-o"],["Devuélveme a mi chica","Hombres G",1985,0,"dDnaSdkXSuI"],["Karma Chameleon","Culture Club",1983,0,"h5WA79F4UCs"],["Walk Like an Egyptian","The Bangles",1985,0,"cFGCu5hnLyA"],["You Can't Hurry Love","The Supremes",1966,0,"ukufnwluXHc"],["Tenía tanto que darte","Nena Daconte",2008,0,"lWegaBRmYlo"],["Mala vida","Mano Negra",1988,0,"ATJByvuIhew"],["Gangsta's Paradise","Coolio & L.V.",1995,0,"-5qqrMu_AZc"],["Euphoria","Loreen",2012,0,"KZ-daHDx6HA"],["Moving","Macaco",2009,0,"haHjwW-bJPM"],["Barcelona","Freddie Mercury & Montserrat Caballé",1987,0,"3bh7rYcpeAY"],["Daddy Cool","Boney M.",1976,0,"iQEpTa3VqLU"],["Moves Like Jagger","Maroon 5 & Christina Aguilera",2011,0,"rTfkwJ_Vxtw"],["No Woman, No Cry","Bob Marley & The Wailers",1974,0,"ACIYuW91Zms"],["Te estoy amando locamente","Las Grecas",1973,0,"waXrBic7LyY"],["Señorita","Shawn Mendes & Camila Cabello",2019,0,"VKC_hzJ3jzg"],["Believe","Cher",1998,0,"oOGxKLUMbbc"],["Crazy in Love","Beyoncé & Jay-Z",2003,0,"5BnF0_LksYI"],["Me encanta","Nancys Rubias",2013,0,"KSKTgND0-PA"],["Party Rock Anthem","LMFAO",2011,0,"kmioyMNkgx4"],["Cannabis","Ska-P",1996,0,"Z7H6sgPotnY"],["El secreto de las tortugas","Maldita Nerea",2009,0,"Ttqoh5_1nnI"],["Counting Stars","OneRepublic",2013,0,"_GWKkqNoyEA"],["Entre dos tierras","Héroes del Silencio",1990,0,"jCLMwuhyCHg"],["Enjoy the Silence","Depeche Mode",1990,0,"ojvldIzbaMo"],["Talk","Coldplay",2005,0,"FC_WRm3qA0Q"],["Fallin'","Alicia Keys",2001,0,"j0RpfTEZZYc"],["La, la, la","Massiel",1968,0,"Db6iZe2HI7o"],["Do Wah Diddy Diddy","Manfred Mann",1964,0,"2hkOp6qiZr0"],["Pero a tu lado","Los Secretos",1995,0,"lzmyrIx1gbg"],["Under the Bridge","Red Hot Chili Peppers",1991,0,"4UnU3r0M3zg"],["All of Me","John Legend",2013,0,"sQtnhwU2R9Y"],["La gozadera","Gente de Zona & Marc Anthony",2015,0,"LECvZ1GUweY"],["Dale Don Dale","Don Omar",2003,0,"h3WFI_NIZ2o"],["Te he echado de menos","Pablo Alborán",2011,0,"ib2s1AbPjHo"],["Ave María","David Bisbal",2002,0,"eJ2fooiVhGg"],["Sofia","Álvaro Soler",2016,0,"kqN_-OAGa28"],["Me colé en una fiesta","Mecano",1982,0,"K300_wlmXQ0"],["Tequila","The Champs",1958,0,"ZyBm9-a9axc"],["Love Is All Around","Wet Wet Wet",1994,0,"siLbwD5cz7A"],["Every Breath You Take","The Police",1983,0,"-SaUrDhp034"],["Sirenas","Taburete",2016,0,"duZs_pM5p5o"],["Sabor de amor","Danza Invisible",1988,0,"G_5GKnYQnHE"],["Walk of Life","Dire Straits",1985,0,"pc9u5jUJBwQ"],["Duele el corazón","Enrique Iglesias & Wisin",2016,0,"G8cqM1xX30o"],["The Loco-Motion","Little Eva",1962,0,"1Lej7aQDrGM"],["La flaca","Jarabe de Palo",1996,0,"YFQC3_fC6i4"],["Corazón partío","Alejandro Sanz",1997,0,"mE4Mik_vfJA"],["See You Later, Alligator","Bill Haley & His Comets",1956,0,"NMP6IGJXG3o"],["Zombie","The Cranberries",1994,0,"e28Fq4avMKA"],["Y nos dieron las diez","Joaquín Sabina",1992,0,"QeyT4-OhRME"],["Como Camarón","Estopa",1999,0,"QguqESND8pk"],["Las de la intuición","Shakira",2005,0,"gPJBvUBQQMI"],["Nada fue un error","Coti",2003,0,"PVJ0deqdTBU"],["¡Chas! y aparezco a tu lado","Álex y Christina",1988,0,"ydQuHGMsR7k"],["Got My Mind Set on You","George Harrison",1987,0,"lQuln0tbgDA"],["María","Ricky Martin",1995,0,"CHC15zf3lkk"],["Sólo se vive una vez","Azúcar Moreno",1996,0,"LJeUjbu6mgU"],["Sweet Home Alabama","Lynyrd Skynyrd",1974,0,"iL-jC7XyLeo"],["Ni tú ni nadie","Alaska y Dinarama",1984,0,"IWeyp0tpClQ"],["Poker Face","Lady Gaga",2008,0,"oG-4Uvhm4lI"],["Flamenco","Los Brincos",1964,0,"BYhocRGo3hk"],["Informer","Snow",1992,0,"-1hbR_Y9gE0"],["Sueño su boca","Raúl",2001,0,"4N4ERcLERPM"],["Brother Louie","Modern Talking",1986,0,"b5EZp76Oxhw"],["Oh, Pretty Woman","Roy Orbison",1964,0,"efzeF3g6Q20"],["Los chicos con las chicas","Los Bravos",1967,0,"gEydhBEZGjI"],["Lloverá y yo veré","La Pegatina",2013,0,"EkRlsPJBEGk"],["A tu vera","Lola Flores",1962,0,"sKiGjT4m6N4"],["Desesperada","Marta Sánchez",1993,0,"Ccie_XLU93M"],["Relax, Take It Easy","Mika",2006,0,"5T4VRcd8UJQ"],["Déjame","Los Secretos",1980,0,"tQXx0jqXf34"],["Orinoco Flow","Enya",1988,0,"YPS-WpeVLyk"],["Upside Down","Diana Ross",1980,0,"hDHW5wXBvLw"],["Rolling in the Deep","Adele",2010,0,"3XcxRQ4aKsc"],["Chica de ayer","Nacha Pop",1980,0,"zQDOIdBZYSY"],["You're So Vain","Carly Simon",1972,0,"cleCtBP0o5Y"],["Don't Speak","No Doubt",1996,0,"3VYG2PSP-W0"],["It's in His Kiss (The Shoop Shoop Song)","Betty Everett",1964,0,"-57qf2L4Cic"],["Joyride","Roxette",1991,0,"UG74gIbqskk"],["Ni una sola palabra","Paulina Rubio",2006,0,"232hzSwaTRc"],["Maneater","Daryl Hall & John Oates",1982,0,"wAeDVL-SBbU"],["The Ketchup Song (Aserejé)","Las Ketchup",2002,0,"Y6Lsr_z4hN0"],["Campanera","Ana María",1956,1,"OXeuQ8RpwGw"],["Rehab","Amy Winehouse",2006,0,"CcWoE6CxM_w"],["11 razones","Aitana",2020,0,"c4aV2bXj_xw"],["Can't Help Falling in Love","Elvis Presley",1961,0,"x3X8eBGYY6U"],["Dancing in the Moonlight","Toploader",2000,0,"67CN8FOCc84"],["Bamboléo","Gipsy Kings",1987,0,"RYQC0h-eJ4o"],["Me gustas tú","Manu Chao",2001,0,"xWxperEZmO8"],["Olvídame y pega la vuelta","Pimpinela",1982,0,"JDfqZTpMqnM"],["Break My Heart","Dua Lipa",2020,0,"NaaiI1y9QIo"],["Contando lunares","Don Patricio & Cruz Cafuné",2019,0,"B4xXhUONS9M"],["Respect","Aretha Franklin",1967,0,"UWUHaUJfhSo"],["Sin documentos","Los Rodríguez",1993,0,"_c9CLA1xL58"],["Shape of You","Ed Sheeran",2017,0,"ah4jxqEUekI"],["Start Me Up","The Rolling Stones",1981,0,"VRwn2DeXhLs"],["Atrévete-te-te","Calle 13",2005,0,"U6Sx-G3tyRQ"],["Space Oddity","David Bowie",1969,0,"tRNpjt29n6Y"],["Pena, penita, pena","Lola Flores",1953,0,"QsQIgBGlMwA"],["What Is Love","Haddaway",1992,0,"dEOmR6b0IqM"],["Fiesta pagana","Mägo de Oz",2000,0,"vZP2XLqjFIg"],["Sarandonga","Lolita",2001,0,"QbdOxgq5XLw"],["Cadillac solitario","Loquillo",1983,0,"4sWCu-LA4dw"],["Princesas","Pereza",2005,0,"ucSOQrrtVkg"],["Feel","Robbie Williams",2002,0,"B8IuVzHy19o"],["Ni la hora","Ana Guerra & Juan Magán",2018,0,"yuaWg82M_k4"],["La escoba","Los Sirex",1965,0,"rFswXwh2c4A"],["Mis manos en tu cintura","Adamo",1966,1,"729OyhmEnLI"],["Girlfriend","Avril Lavigne",2007,0,"qcHg7wCi6yI"],["Como una ola","Rocío Jurado",1981,0,"alcYbattoa0"],["Help, ayúdame","Tony Ronald",1971,0,"HLmXhCe-QAE"],["Congratulations","Cliff Richard",1968,0,"770f-pwPe4o"],["I Will Survive","Gloria Gaynor",1978,0,"BMOagflhmsY"],["Waterloo","ABBA",1974,0,"GezJLwEcz8Y"],["Dragostea din tei","O-Zone",2003,0,"f7P5Q2IIT4U"],["Tres veces guapa","Jorge Sepúlveda",1950,1,"etI_5j2aets"],["Live and Let Die","Paul McCartney & Wings",1973,0,"uFFocTaINtY"],["You're the First, the Last, My Everything","Barry White",1974,0,"E7zmRvhFEYo"],["Mediterráneo","Joan Manuel Serrat",1971,0,"cZ74Tx_5MtE"],["Blinding Lights","The Weeknd",2019,0,"J7p4bzqLvCw"],["Without You","Avicii & Sandro Cavazza",2017,0,"As_4JTmHuW4"],["In the Summertime","Mungo Jerry",1970,0,"aH-XGcFzpzI"],["Gangnam Style","PSY",2012,0,"DQCuV0ck4aA"],["Soy un truhán, soy un señor","Julio Iglesias",1977,0,"94WudpsbfY0"],["This Is the Life","Amy Macdonald",2007,0,"sXA5OILKitY"],["Chiquilla","Seguridad Social",1991,0,"0_Txg5fRRkU"],["Ça plane pour moi","Plastic Bertrand",1977,0,"V-y5oUTLfc0"],["Dance Monkey","Tones and I",2019,0,"_3E7AnwYFNE"],["Promises","Calvin Harris & Sam Smith",2018,0,"X8JH6npiSC4"],["Havana","Camila Cabello",2017,0,"mJLDjIWuPXU"],["Todos los días sale el sol","Bongo Botrako",2010,0,"qu8zuW0UOY8"],["Yo te esperaré","Cali y El Dandee",2012,0,"ZaK2iulTwFc"],["Tómbola","Marisol",1962,0,"0lq0WCiM7Kw"],["Say It Right","Nelly Furtado",2006,0,"7JFtfM9rVvQ"],["Vivo cantando","Salomé",1969,0,"TPmO-e0W11o"],["En el amor todo es empezar","Raffaella Carrà",1976,0,"OkFf9JYGFD4"],["How You Remind Me","Nickelback",2001,0,"vkvrbbtnp6s"],["Me quedo contigo","Los Chunguitos",1980,0,"DeFYqBa8xao"],["Felices los 4","Maluma",2017,0,"B8vLDqfXTeA"],["These Boots Are Made for Walkin'","Nancy Sinatra",1966,0,"fZjrkbkeWzo"],["La Bamba","Ritchie Valens",1958,0,"BycLmWI97Nc"],["Canta y sé feliz","Peret",1974,0,"yivgTMs14GM"],["Born to Be Wild","Steppenwolf",1968,0,"igvP806798U"],["Eva María","Fórmula V",1973,0,"RVO1WGAExxU"],["Piece of My Heart","Erma Franklin",1967,0,"L5zAZjmcWyA"],["Somebody That I Used to Know","Gotye & Kimbra",2011,0,"xOazTYPrt64"]],"los40":[["Amante Bandido","Miguel Bosé",1984,0,"Cwc9HjtGrg8"],["Corazón partío","Alejandro Sanz",1997,0,"mE4Mik_vfJA"],["El 7 de Septiembre","Mecano",1991,0,"OGGpfaW7v1I"],["Un Rayo de Sol","Los Diablos",1970,0,"A9d_lErevhU"],["Quevedo: Bzrp Music Sessions, Vol. 52","Bizarrap & Quevedo",2022,0,"bfH2AO-oek0"],["SloMo","Chanel",2021,0,"3XlYDbdYXyw"],["Locked out of Heaven","Bruno Mars",2012,0,"zuaBRqUBhyw"],["Bye Bye Bye","*NSYNC",2000,0,"fxHjlCBHuzA"],["Rock DJ","Robbie Williams",2000,0,"h8b-IS2FqZ4"],["Ni tú ni nadie","Alaska Y Dinarama",1984,0,"IWeyp0tpClQ"],["Too Much Heaven","Bee Gees",1978,0,"gdqVP35IQqQ"],["If You Had My Love","Jennifer Lopez",1999,0,"tT5g7I-Itc8"],["Mucho mejor","Los Rodriguez & Coque Malla",1995,0,"RJPbZo1zvDA"],["Scatman's World","Scatman John",1995,0,"7neipvZ_H0c"],["No Sé Qué Me Das","Fangoria",2001,0,"nbu1803FmF0"],["Terriblemente Cruel","Leiva",2014,0,"--tXkZ5JWNQ"],["Quiero tener tu presencia","Seguridad Social",1993,1,"As9b3wXQXNI"],["Mambo No. 5 (a Little Bit of...)","Lou Bega",1999,0,"RUBvqz3ozv8"],["LA FALDA","Myke Towers",2023,0,"lbGkAN0sO10"],["If You Could Read My Mind","Gordon Lightfoot",1970,0,"fT_J-LNqVvw"],["Clavaito","Chanel & Abraham Mateo",2023,0,"oCvkzfVGOdo"],["Peaches","Justin Bieber, Daniel Caesar & GIVĒON",2021,0,"5rnawnfK2sQ"],["Mammy Blue","Pop Tops",1971,0,"Hq24-fdUjfA"],["Tabú","Pablo Alborán & Ava Max",2019,0,"40gb-tC02KA"],["20 de Enero","La Oreja de Van Gogh",2003,0,"YoGdnD34AgU"],["Left Outside Alone","Anastacia",2004,0,"hfMr5JZFJLs"],["Shakira: Bzrp Music Sessions, Vol. 53","Bizarrap & Shakira",2023,0,"HK_XI1MPKW0"],["Gypsy Woman (She's Homeless)","Crystal Waters",1991,0,"v9xzS9iQg5k"],["Te Voy A Esperar","Juan Magán & Belinda",2012,0,"MPfISKe2hC8"],["Live Is Life","Opus",1984,0,"BODBiJz7RoY"],["CAN'T STOP THE FEELING! (from DreamWorks Animation's \"TROLLS\")","Justin Timberlake",2016,0,"6p3E7OMw52g"],["Una Paloma Blanca","George Baker & George Baker Selection",1975,0,"BuRYDZJxr3g"],["Rayando el Sol","Maná",1990,0,"EDkQB9b3cBw"],["China Girl","David Bowie",1983,0,"bA850ucxvEo"],["Amor No Me Ignores","Camilo Sesto",1980,0,"6BLCcJBBoes"],["Get Up (Before The Night Is Over)","Technotronic",1989,0,"MxgMie9fuuM"],["Big Big World","Emilia",1998,0,"dd7BHAjGUnc"],["La Abuela","Wilfred y La Ganga",2016,0,"rZeGx2aGDhs"],["La flaca","Jarabe De Palo",1996,0,"YFQC3_fC6i4"],["SOLEAO","Myke Towers & Quevedo",2025,0,"pmil-5LqbV0"],["Dos Hombres Y Un Destino","Bustamante & Alex Casademunt",2002,0,"Qbwd1uUpCfw"],["I Think I'm Paranoid","Garbage",1998,0,"EG12XwJ4OUM"],["20 de abril","Celtas Cortos",1991,0,"J1ii4VrxUxs"],["Don't Stop The Music","Rihanna",2007,0,"C75J03JXz24"],["Bimbó","Georgie Dann",1992,1,"5BT_VnCFqrE"],["Blurred Lines","Robin Thicke, T.I. & Pharrell Williams",2013,0,"UJHEK0GIdYE"],["Qué dolor","Raffaella Carrà",1992,0,"dCRWVpkbTxg"],["Rehab","Amy Winehouse",2006,0,"CcWoE6CxM_w"],["Thank U","Alanis Morissette",1998,0,"lEkDK6wYu1Q"],["All About That Bass","Meghan Trainor",2014,0,"Fccz4gz5erM"],["Good Vibrations","The Beach Boys",1966,0,"jkPyB-g3asI"],["APT.","ROSÉ & Bruno Mars",2024,0,"58-AKkNMZNQ"],["Sweet but Psycho","Ava Max",2018,0,"hgQInx5xH5E"],["A este lado de la carretera","Danza Invisible",1989,0,"Sl8dPKlVeQc"],["Rivers of Babylon","Boney M.",1978,0,"rA6wmf-MUP8"],["Wake Me Up","Avicii",2013,0,"K9fISloOznc"],["Bring Me To Life","Evanescence",2003,0,"-eGM0IJc70Y"],["Hawái","Maluma",2020,0,"n_2ZYU72BYQ"],["Hung Up","Madonna",2005,0,"20OGm_-RebE"],["Take My Breath","The Weeknd",2021,0,"-ZuS0p2qRYo"],["Johnny And Mary","Robert Palmer",1980,0,"2YHEFkFLeWI"],["You're The First, The Last, My Everything","Barry White",1974,0,"E7zmRvhFEYo"],["Mujer Contra Mujer","Mecano",1988,0,"X4tEgLa-y4Q"],["Eloise","Tino Casal",1987,0,"YY4WwlSwOqA"],["Envolver","Anitta",2021,0,"qu1_lRJ-hPA"],["No vaya a ser","Pablo Alborán",2017,0,"nrxFgZH29_4"],["Colgando en tus manos","Carlos Baute & Marta Sánchez",2008,0,"RYJb7K5Ys4g"],["Sobreviviré","Monica Naranjo",2000,0,"mfPltrjRiEk"],["Patience","Take That",2006,0,"d9-AdZxIWCc"],["Suicide Blonde","INXS",1990,0,"G7s7AXgfFtU"],["Qué Bonito Es Querer","Manuel Carrasco",2019,0,"iqw_PJ88oCY"],["Girls Like You","Maroon 5 & Cardi B",2017,0,"XDbW5bXrm7I"],["Locomia","Loco Mía",1989,0,"h9j7CaTfo2g"],["La, La, La","Massiel",1968,0,"Db6iZe2HI7o"],["Como un burro amarrado en la puerta del baile","El Último De La Fila",1993,0,"fy0nfvNV1vw"],["Monday, Monday","The Mamas & The Papas",1966,0,"sWGh92O9kxU"],["Die With A Smile","Lady Gaga & Bruno Mars",2024,0,"RVDCeVG90Rg"],["Me Gustas Tu","Manu Chao",2001,0,"xWxperEZmO8"],["Lullaby","The Cure",1989,0,"cm2_IGo4d6Q"],["It Must Have Been Love","Roxette",1990,0,"lnl9U-hHp1I"],["Bette Davis Eyes","Kim Carnes",1981,0,"qAqXDZoa624"],["Happy","Pharrell Williams",2013,0,"dJqxQzxLbHM"],["Wild Thing","The Troggs",1966,0,"bLJkrOYHNw8"],["Ironic","Alanis Morissette",1995,0,"AakBK5leleE"],["Todo Contigo","Álvaro De Luna",2023,0,"f5ErXHwDBJ0"],["La Gozadera","Gente De Zona & Marc Anthony",2015,0,"LECvZ1GUweY"],["Son de Amores","Andy & Lucas",2003,0,"bezUwgfZS24"],["Nochentera","Vicco",2022,0,"c6mdkVR-4Xg"],["A Little Less Conversation","Elvis Presley & Junkie XL",2002,0,"cUbNy0Fft44"],["Marionetas En La Cuerda","Sandie Shaw",1967,0,"5hMSXJFgzRs"],["Historias de amor","OBK",1991,0,"Ex6ubb2egJ4"],["Tú sigue así","OBK",2000,0,"oL4wZlxHIbU"],["Back for Good","Take That",1995,0,"wdOwlQZmLCk"],["Ma quale idea","Pino D'Angiò",1980,0,"pqlZQIsRdmQ"],["19 Dias y 500 Noches","Joaquín Sabina",1999,0,"G_nXmkRRAY8"],["Beggin (original version)","Madcon",2007,0,"0I2ANzEtaa0"],["Sin ti no soy nada","Amaral",2002,0,"oDk6Fn20u84"],["LAS 12","Ana Mena & Belinda",2022,0,"z0qxc12JnqE"],["Lose Control","Teddy Swims",2023,0,"d-5wmuVoOiw"],["El Amor de Mi Vida","Camilo Sesto",1978,0,"BmvfFNeiJT4"],["Chantaje","Shakira & Maluma",2016,0,"z0LqPKQYzEI"],["Here Comes the Hotstepper","iNi Kamoze",1994,0,"354zVBILYPM"],["Diamonds","Rihanna",2012,0,"EFsixP_Rz8Y"],["Entre tú y mil mares","Laura Pausini",2000,0,"UCF7BZV-YXs"],["Somebody to Love","Jefferson Airplane",1967,0,"RD4TFzkY5F0"],["Voy a pasármelo bien","Hombres G",1989,1,"px23KFw46fo"],["Caminando por la vida","Melendi",2005,0,"d-4hcL6S57s"],["Dejad que las niñas se acerquen a mí","Hombres G",1985,0,"ZepJ5YJ9fE0"],["Flaca","Andrés Calamaro",1997,0,"uEV4RqqnlSE"],["Eloise","Barry Ryan",1968,0,"t40QXwi62F0"],["Candle In The Wind","Elton John",1973,0,"MYU3F8uUGiw"],["Me acuerdo de ti","Nil Moliner",2026,0,"axYfE6gb7y0"],["PROVENZA","KAROL G",2022,0,"i9gxO_5vA-Q"],["Hey Jude","The Beatles",1968,0,"uNv_Bu_L6C8"],["LA REINA","Lola Indigo, Maria Becerra & Villano Antillano",2025,0,"hcpWleN5M_s"],["Vivo cantando","Salomé",1969,0,"DrV61Jo04Fg"],["Get Lucky","Daft Punk, Pharrell Williams & Nile Rodgers",2013,0,"Rgrt_8mXrK8"],["Felices los 4","Maluma",2017,0,"B8vLDqfXTeA"],["YMCA","Village People",1978,0,"1bgxlVdVwSE"],["Get Down","Gilbert O'Sullivan",1973,0,"fbskUQSLOdQ"],["La Bachata","Manuel Turizo",2022,0,"sBLM_LzfCz4"],["Despacito","Luis Fonsi & Daddy Yankee",2017,0,"FWOXAPI5kZg"],["Everybody's Got to Learn Sometime","The Korgis",1980,0,"eK5FZ1l5yl8"],["Jerusalema","Master KG & Nomcebo Zikode",2020,0,"sHatfoYEQo0"],["El Condor Pasa (If I Could)","Simon & Garfunkel",1970,0,"1PKzDvqxAiE"],["La Cosa Mas Bella","Eros Ramazzotti",1996,0,"ASY60A87AU4"],["Desde cuando","Alejandro Sanz",2010,0,"x1vNfl0heto"],["Perdóname","Camilo Sesto",1980,0,"qpa68tjtMcA"],["Happy","Leona Lewis",2009,0,"6JUx9K_L0ZE"],["Everybody (Backstreet's Back)","Backstreet Boys",1997,0,"J47YIH1XCGE"],["All That She Wants","Ace of Base",1992,0,"wXbPo9fYf2E"],["Wrecking Ball","Miley Cyrus",2013,0,"iqXxfOnk-Z4"],["I Love It","Icona Pop & Charli xcx",2012,0,"QMzkaOY0bKA"],["Sexbomb","Tom Jones & Mousse T.",1999,0,"KfGHjjovIe8"],["Torero","Chayanne",2002,0,"k-4r8vjtYjU"],["Unwritten","Natasha Bedingfield",2004,0,"iKejQrGq04w"],["Achy Breaky Heart","Billy Ray Cyrus",1992,0,"tgbYAdmb8WM"],["Apambichao","Manuel Turizo & Maluma",2026,0,"78AjUKgHpKY"],["La Lola","Café Quijano",1999,0,"mDG_trGai5o"],["The Most Beautiful Girl In the World","Prince",1994,0,"QJuTytASlUo"],["Infinity 2008","Guru Josh Project & Klaas",2008,1,"KSMCybhA8ho"],["Quiero Aprender de Ti","El Canto Del Loco",2009,0,"KAih5oZ79y8"],["Ayo Technology","Milow",2008,0,"8Y-S_BjsGFc"],["Black is Black","Los Bravos",1966,0,"f-0mQjNKTlA"],["Just Dance","Lady Gaga & Colby O'Donis",2008,0,"ACNwMzZejQQ"],["Borriquito","Peret",1971,0,"WSy3jV2AK-4"],["Delilah","Tom Jones",1968,0,"Qvo5SeAwz88"],["SWIM","BTS",2026,0,"qZTVU04UOO4"],["Dardos","Romeo Santos & Prince Royce",2025,0,"KufdwNmWx30"],["Nunca Estoy","C. Tangana",2020,0,"uP6dkAW-hSM"],["Flowers","Miley Cyrus",2023,0,"BkSSOGNeWTM"],["Bad Romance","Lady Gaga",2009,0,"QdaG6pDOz5A"],["Te he echado de menos","Pablo Alborán",2011,0,"ib2s1AbPjHo"],["With Or Without You","U2",1987,0,"aNYSlJZewKw"],["Camino Soria","Gabinete Caligari",1987,0,"rB0YquF2tf8"],["ASI ES LA VIDA","Enrique Iglesias & Maria Becerra",2024,0,"_rzGyQc0fT8"],["You're Beautiful","James Blunt",2004,0,"_UlHGUHehPE"],["Horny","Hot 'N' Juicy & Mousse T.",1998,0,"TqiTkimOslQ"],["The Girl Is Mine","Michael Jackson & Paul McCartney",1982,0,"SX5vM6F57_E"],["No Puedo Enamorarme de Ti","Antonio Flores",1980,0,"cMyJ43jd4jA"],["Baby Jane","Rod Stewart",1983,0,"ugh01_NBtiA"],["Losing My Mind","Liza Minnelli",1989,0,"d-8n-EXMwrQ"],["El talismán","Rosana",1996,0,"F7HZxYd_88c"],["I Feel You","Depeche Mode",1993,0,"6uwtr_Ix9Xc"],["Barbie Girl","Aqua",1997,0,"77zog6Up_Yg"],["Flor de Lis","Djavan",1976,0,"A0ueq_sTy00"],["New Rules","Dua Lipa",2017,0,"ZqYGW8uXL0I"],["Maria Maria","Santana & The Product G&B",1999,0,"Y9XXeznskQ4"],["Malo","Bebe",2011,0,"b8RCJyTdH14"],["El Fin del Mundo","La La Love You & Axolotes Mexicanos",2019,0,"qrGc5ZUhHys"],["Perfect","Ed Sheeran",2017,0,"ORrFJ63nlcA"],["Maria","US5",2005,0,"b10Xfk1ShCU"],["West End Girls","Pet Shop Boys",1985,0,"U-5A2ypuSLw"],["Fuego","Eleni Foureira",2018,0,"QXLBLwPhNYM"],["All Right","Christopher Cross",1983,0,"bVbGyeBDivs"],["Billie Jean","Michael Jackson",1983,0,"h9O6evrxuzo"],["blackout 🧊","Emilia, TINI & Nicki Nicole",2025,0,"l0SnyXFAhIw"],["Apologize","Timbaland & OneRepublic",2007,0,"RObFa5oJAYU"],["This Is Love","will.i.am & Eva Simons",2012,0,"3peS-fshtdw"],["Tú Me Dejaste De Querer","C. Tangana, Niño de Elche & La Húngara",2020,0,"b1Wv72nYJwA"],["Lola Bunny","Lola Indigo & Don Patricio",2019,0,"3TbmKn7D970"],["Zapatillas","El Canto Del Loco",2005,0,"iCSD5sAYCdA"],["Me Rehúso","Danny Ocean",2017,0,"-R4cfUgDRWY"],["Libertad","Nil Moliner",2021,0,"3iljI30vXc4"],["Moi... Lolita","Alizée",2000,0,"TYcGedAkXio"],["I Will Love Again","Lara Fabian",1999,0,"pqgUKr_wmDA"],["La La La","Naughty Boy & Sam Smith",2013,0,"4dmT9D6Upzs"],["Love The Way You Lie","Eminem & Rihanna",2010,0,"acMtKzTbAAU"],["Háblame de Ti","Pecos",1979,0,"iJAhepFKaGA"],["Cantares","Miguel Ríos",2008,1,"i8ALCMCNWtw"],["La Camisa Negra","Juanes",2005,0,"7fwUH0oRmkQ"],["Out Of Reach","GABRIELLE",2001,0,"5rm1D9qo-xc"],["Blinding Lights","The Weeknd",2019,0,"J7p4bzqLvCw"],["As It Was","Harry Styles",2022,0,"nujn6wbr-e8"],["Don't You Worry Child","Swedish House Mafia & John Martin",2012,0,"vRqbSgp8w38"],["Me vas a ver","Beret",2019,0,"nmJaUSCCkqM"],["Can't Hold Us","Macklemore, Ryan Lewis, Macklemore & Ryan Lewis & Ray Dalton",2011,0,"96L5sV7rqX0"],["Clima Tropical","Dani Fernández",2021,0,"7wzg7PIgKIE"],["Mi Tierra","Gloria Estefan",1993,0,"R9QwsdlFwaA"],["Cuéntame","Formula V",1969,0,"uYEXGPzf5Rs"],["Wonderwall","Oasis",1995,0,"hpSrLjc5SMs"],["You Gotta Be","Des'ree",1994,0,"tLonNru58X4"],["CLASSY 101","Feid & Young Miko",2024,0,"WFoMObvIQXk"],["Come Into My Life (Video Edit)","Gala, Molella & Phil Jay",1997,0,"m78pNO9vT-U"],["Amores de barra","Ella Baila Sola",1996,0,"muuTQsrrk4w"],["DESPECHÁ","ROSALÍA",2022,0,"Taoo3vaCdb0"],["Help, áyudame","Tony Ronald",1971,0,"HLmXhCe-QAE"],["How to Save a Life","The Fray",2005,0,"ae7AACP1-R0"],["Días de verano","Amaral",2005,0,"arb1Oz7Gawc"],["A Whiter Shade of Pale","Procol Harum",1967,0,"hxa6GUIkNac"],["Dragostea din tei","O-Zone",2003,0,"f7P5Q2IIT4U"],["No Rompas Mi Corazón","Coyote Dax",2001,0,"asN6B3aDHu8"],["Mercy","Duffy",2008,0,"ltzH6TbAu98"],["Hello","Adele",2015,0,"Ei8UnOPJX7w"],["On The Floor","Jennifer Lopez & Pitbull",2011,0,"9lybsz-7TFM"],["Bitter Sweet Symphony","The Verve",1997,0,"h28uCNZ6bw8"],["My Heart Will Go On","Céline Dion",1997,0,"Siz-xBfIqpg"],["She Will Be Loved","Maroon 5",2004,0,"LHBbWBX_azA"],["Retorciendo palabras","Fangoria",2004,0,"xZccFMdw4Q0"],["Every Breath You Take","The Police",1983,0,"-SaUrDhp034"],["Fairground","Simply Red",1995,0,"AL7bh32-fJw"],["Something Just Like This","The Chainsmokers & Coldplay",2017,0,"owTWCbq_nSk"],["Speak Softly Love","Andy Williams",1972,0,"3l3xsKBPqQw"],["Ave María","David Bisbal",2002,0,"eJ2fooiVhGg"],["Danza Kuduro","Don Omar & Lucenzo",2010,0,"9QiyJbutOn0"],["Another One Bites The Dust","Queen",1980,0,"qLBeAENaVC8"],["Un Beso Y Una Flor","Nino Bravo",1972,0,"Qut38W0s678"],["Tu","Umberto Tozzi",1978,0,"N-AcQqMvmQ4"],["Love Again","Dua Lipa",2020,0,"IkL-RjXJLv0"],["Maggie May","Rod Stewart",1971,0,"EOl7dh7a-6g"],["Dime","Beth",2003,0,"Z8bKE6FCVdU"],["Cheap Thrills","Sia",2016,0,"o56_3fCPlu8"],["Shiny Happy People","R.E.M.",1991,0,"nsI2BdCmoCA"],["Blanco y Negro","Malú",2010,0,"F9Jwoz1VcwA"],["Soldados del amor","Ole Ole",1990,0,"-dhleiJwnJU"],["Lo siento","Beret",2018,0,"rxpjzi3CzVQ"],["All Together Now","The Farm",1990,0,"kT4Uqsqk1kI"],["Thriller","Michael Jackson",1983,0,"bR17f-FpTZA"],["Say It Right","Nelly Furtado",2006,0,"7JFtfM9rVvQ"],["Woman To Woman","Joe Cocker",1972,0,"WVW5W9BkSBA"],["Toda","Malú",2001,0,"HF0-wyu6I04"],["Cheerleader","OMI",2014,0,"VIUKdjDNbdE"],["I Will Always Love You","Whitney Houston",1992,0,"tP0zj220CbQ"],["Bailando por Ahi","Juan Magán",2012,0,"tYclh6A0G9g"],["All You Need Is Love","The Beatles",1967,0,"qS3NYABbfZc"],["Stitches","Shawn Mendes",2015,0,"llSM1VZXX18"],["WHERE IS MY HUSBAND!","RAYE",2025,0,"V3NbrjVPIHM"],["Te Quiero, Te Quiero","Nino Bravo",1970,0,"fh1iFc85JnE"],["Viva La Vida","Coldplay",2008,0,"zOQ4ld6NsXE"],["Torn","Natalie Imbruglia",1997,0,"dGJfoztZhuQ"],["We Found Love","Rihanna & Calvin Harris",2011,0,"nUfnk-7q2tc"],["Problema","Ketama",1995,0,"fe9s0PqRrK8"],["Homewrecker","sombr",2026,0,"E9onENVBmKY"],["no tiene sentido","Beéle",2025,0,"4euOs3qqcmE"],["Libertad Sin Ira","Jarcha",1976,0,"1kMrH0y3FUc"],["Que La Detengan","David Civera",2002,0,"OHrerWgCheI"],["Si Antes Te Hubiera Conocido","KAROL G",2024,0,"mi-JD4jGVUQ"],["Como Camarón","Estopa",1999,0,"QguqESND8pk"],["Lush Life","Zara Larsson",2015,0,"RG-D4bcg54s"],["(Just Like) Starting Over","John Lennon",1980,0,"Sze7bQQ7Wpw"],["Light My Fire","The Doors",1967,0,"jKU74Uns9_0"],["Obsesion","Aventura & Judy Santos",2002,0,"yQd4xQBlBa0"],["I Gotta Feeling","Black Eyed Peas",2009,0,"DEBJtxVcwwA"],["Titanium","David Guetta & Sia",2011,0,"LRPGqNeav_M"],["7 Seconds","Youssou N'Dour ft. Neneh Cherry",1994,0,"Z1aMAAEySDE"],["Shake It Off","Taylor Swift",2014,0,"sWMk8dwljFU"],["Euphoria","Loreen",2012,0,"KZ-daHDx6HA"],["SUPERESTRELLA","Aitana",2025,0,"ElvzE2cPclc"],["Eva Maria","Formula V",1973,0,"RVO1WGAExxU"],["If You Leave Me Now","Chicago",1976,0,"xrR8LT2LX_w"],["Love Me Like You Do","Ellie Goulding",2015,0,"6eW99oNNRvI"],["Smells Like Teen Spirit","Nirvana",1991,0,"ljUtuoFt-8c"],["Las Chicas Son Guerreras","COZ",1981,0,"7Go96RkCVrk"],["Sgt. Pepper's Lonely Hearts Club Band","The Beatles",1967,1,"VtXl8xAPAtA"],["Adiós papá","Los Ronaldos",1988,0,"rOmgiOOu2Eg"],["Karma Chameleon","Culture Club",1983,0,"Eyozw91Q_4Y"],["Hey Brother","Avicii",2013,0,"un6s1R-4Ud8"],["(I Can't Get No) Satisfaction","The Rolling Stones",1965,0,"eUpb-ALfUzc"],["Maniac","Michael Sembello",1983,0,"6GCNUeTFSbA"],["Barco a Venus","Mecano",1983,0,"moe7NlCBkSw"],["Tú, solo tú","Bertin Osborne",1982,1,"08837Ionhd4"],["Ayer la vi","Juan Magán & Omar Montes",2026,0,"PpVJPDp5Dug"],["Ibiza","DePol",2023,0,"EajVc7id_nE"],["Santa Lucia","Miguel Ríos",1980,0,"Ma0yobSgSig"],["Se iluminaba","Fred De Palma & Ana Mena",2019,0,"lDTuQIcIO_M"],["Eternal Flame","The Bangles & Susanna Hoffs",1989,0,"jIN9VCcdvAI"],["Lost on You","LP",2015,0,"5OIEl51YXVs"],["Suerte (Whenever, Wherever)","Shakira",2001,0,"h0qt-7pfjNA"],["You Got It (The Right Stuff)","New Kids On The Block",1988,0,"3uMGY4tDWaU"],["Gone Gone Gone","David Guetta, Teddy Swims & Tones And I",2025,0,"nZS2Hh_PKpQ"],["capaz (merengueton)","Alleh & Yorghaki",2024,0,"83gmZqkYUK0"],["End of Beginning","Djo",2022,0,"Kf5pXDhx5Vc"],["Lo malo","Aitana & Ana Guerra",2018,0,"DNrc3Ujpgo8"],["Alocao","Omar Montes & Bad Gyal",2019,0,"5b5kuO7jf14"],["Brown Sugar","The Rolling Stones",1971,0,"2Nf90YKfQXA"],["Sorry","Justin Bieber",2015,0,"v16qZcBllUU"],["Márchate Ya","Miguel Bosé",1981,0,"r3yP_cXuitQ"],["A quién le importa","Alaska Y Dinarama",1986,0,"2poXmu9nQ70"],["Somebody That I Used to Know","Gotye & Kimbra",2011,0,"xOazTYPrt64"],["Sadeness","Enigma",1990,0,"rCElGHuHDwY"],["GRAN VÍA","Quevedo & Aitana",2024,0,"8F0UisGWVCg"],["Waterloo","ABBA",1974,0,"GezJLwEcz8Y"],["Las flechas del amor","Karina",1968,0,"nNQwAuBim-o"],["I Just Called To Say I Love You","Stevie Wonder",1984,0,"58RgLQ_0Ars"],["No llores por mí Argentina (Don't Cry for Me Argentina)","Paloma San Basilio",1980,0,"0IIqcmsS1wo"],["Eye of the Tiger","Survivor",1982,0,"btPJPFnesV4"],["Night Fever","Bee Gees",1977,0,"SkypZuY6ZvA"],["Con Altura","ROSALÍA, J Balvin & El Guincho",2019,0,"2idJRTd1tVc"]],"temazos":[["Starman","David Bowie",1972,0,"aBKEt3MhNMM"],["Mi Gato","Rosario",1992,0,"Mxl0Gmka4Eo"],["In Da Club","50 Cent",2003,0,"_VXUiAJi5KY"],["Solo Si Es Contigo","Bombai & Bebe",2017,0,"FHjEbqqZXAg"],["Call Me","Blondie",1980,0,"OoW4KCNC32U"],["Take on Me","a-ha",1985,0,"HzdD8kbDzZA"],["All Star","Smash Mouth",1999,0,"8ay_BkRuv-o"],["Hello","Martin Solveig & Dragonette",2010,0,"3BVuf3JoFpM"],["Story of My Life","One Direction",2013,0,"8M3Vlnu_i3c"],["Hotel California","Eagles",1977,0,"5tP4uqz4nJY"],["Me Voy","Julieta Venegas",2006,0,"NgU_zfPVpw0"],["Don't Call Me Up","Mabel",2019,0,"DWFtdiULbWM"],["Moving on Up","M People",1993,0,"Gk6qwTi7hiE"],["As It Was","Harry Styles",2022,0,"nujn6wbr-e8"],["Don't Get Me Wrong","Pretenders",1986,0,"JAuYvsSvsi0"],["Pan y mantequilla","Efecto Pasillo",2012,0,"sG1BF9Z_4nk"],["Soldadito marinero","Fito y Fitipaldis",2003,0,"Z7WDxt8Prrw"],["Step by Step","New Kids On The Block",1990,0,"GDEDQ8TCzW8"],["The Final Countdown","Europe",1986,0,"NNiTxUEnmKI"],["Europe's Living a Celebration","Rosa López",2002,0,"xBHcyuK1c2I"],["Girl on Fire","Alicia Keys",2012,0,"mVuSfxqpZa4"],["DESPECHÁ","ROSALÍA",2022,0,"Taoo3vaCdb0"],["Last Nite","The Strokes",2001,0,"phDGgIvwAmw"],["Sweet Dreams (Are Made of This)","Eurythmics, Annie Lennox & Dave Stewart",1983,0,"d0kLr2VBYeI"],["La Tortura","Shakira & Alejandro Sanz",2005,0,"GdgiSOHcswI"],["Two Princes","Spin Doctors",1992,0,"a748-dgSB10"],["Rufino","Luz Casal",1985,0,"5LcuZrBCeN8"],["Perfect","Fairground Attraction",1988,0,"eJCunO3BEi8"],["Baila (Sexy Thing)","Zucchero",2001,0,"-PEWgTsaGCU"],["Viva La Vida","Coldplay",2008,0,"zOQ4ld6NsXE"],["Rude","MAGIC!",2013,0,"2DC6xArPthg"],["Chasing Cars","Snow Patrol",2006,0,"Ban6VreEEWw"],["All I Wanna Do","Sheryl Crow",1993,0,"RiOtjXUpflY"],["Boom, Boom, Boom, Boom!!","Vengaboys",1998,0,"gM65SDMiXBE"],["A quién le importa","Alaska Y Dinarama",1986,0,"ixI8vCtZUWQ"],["El gato que está triste y azul","Roberto Carlos",1972,0,"92icifp-ZPk"],["Anywhere","Rita Ora",2017,0,"F0w0--zLem0"],["La Cosa Mas Bella","Eros Ramazzotti",1996,0,"ASY60A87AU4"],["Our House","Madness",1982,0,"1h-rhqw-Wy0"],["Rock the Boat","Hues Corporation",1973,0,"_SU__KLiPCc"],["STAY","The Kid LAROI & Justin Bieber",2021,0,"XfEMj-z3TtA"],["Shake It Off","Taylor Swift",2014,0,"sWMk8dwljFU"],["Son de Amores","Andy & Lucas",2003,0,"bezUwgfZS24"],["Soy Yo","Bomba Estéreo",2015,0,"RmqDvnw-N2o"],["Achilipú","Dolores Vargas",1970,0,"l5W50NAuQfY"],["Song 2","Blur",1997,0,"Bz4l9_bzfZM"],["Cuando Tú Vas","Chenoa",2002,0,"Fv4wJp5OQzU"],["Self Esteem","The Offspring",1994,0,"EtNZnhxWLHo"],["Savage Love (Laxed","Jawsh 685 & Jason Derulo",2020,0,"zfvfxA166eQ"],["Vertigo","U2",2004,0,"8TXnjGtIhyc"],["Fast Car","Tracy Chapman",1988,0,"IJ8i49EqgYI"],["Cuando zarpa el amor","Camela",2004,0,"_PIIJuw-Evs"],["Scatman (ski-ba-bop-ba-dop-bop)","Scatman John",1994,0,"Eht9W25tDZo"],["Unwritten","Natasha Bedingfield",2004,0,"iKejQrGq04w"],["Háblame de Ti","Pecos",1979,0,"iJAhepFKaGA"],["Sleeping In My Car","Roxette",1994,0,"wUg2Hv-nCw4"],["Un-Break My Heart","Toni Braxton",1996,0,"O596XpES1rI"],["Rayos de Sol","José de Rico & Henry Mendez",2012,0,"X1ykVq10mBs"],["Billie Jean","Michael Jackson",1982,0,"h9O6evrxuzo"],["Oye","Gloria Estefan",1998,0,"f1B525nIPeA"],["Bring Me To Life","Evanescence",2003,0,"-eGM0IJc70Y"],["Free","Ultra Naté",1997,0,"duITNxaVfaM"],["I'm So Excited","The Pointer Sisters",1982,0,"I57hkclh3kk"],["American Idiot","Green Day",2004,0,"VyV54YwPAkk"],["19 Dias y 500 Noches","Joaquín Sabina",1999,0,"G_nXmkRRAY8"],["Freed From Desire","Gala, Molella & Phil Jay",1996,0,"Qvu033SBMYU"],["Las Chicas Son Guerreras","COZ",1981,0,"-sI5wjE178U"],["Suéltate el pelo","Hombres G",1988,0,"rrEDdv23-Js"],["Don't You Want Me","The Human League",1981,0,"Y9fwOKGc__A"],["I Was Made For Lovin' You","KISS",1979,0,"12fJAnaif34"],["Groove Is in the Heart","Deee-Lite",1990,0,"-XlhF7tftP8"],["Funkytown","Lipps Inc.",1979,0,"OAC4ItP0xWM"],["Ma quale idea","Pino D'Angiò",1980,0,"1oVkHJrnCE4"],["El Canario","No Me Pises Que Llevo Chanclas",1994,0,"8CJ8CthFnhc"],["Sola","Ole Ole",1987,0,"APyuXhGjhGE"],["Mediterraneo","Los Rebeldes",1988,0,"d3It-5LhD1o"],["ABC","The Jackson 5",1970,0,"F3-kVcMGXvg"],["Livin' On A Prayer","Bon Jovi",1986,0,"YBdyc1WDlBQ"],["Mr. Vain","Culture Beat",1993,0,"V3qUoiwr5kQ"],["U Can't Touch This","MC Hammer",1990,0,"gDCRrvtY78g"],["Suave","Luis Miguel",1993,0,"3IRBm9DjBdQ"],["Pepas","Farruko",2021,0,"gNBkFme2BPE"],["Another Day in Paradise","Phil Collins",1989,0,"qkDVozHVeM8"],["All By Myself","Eric Carmen",1975,0,"wDfHksKVy8E"],["Moonlight Shadow","Mike Oldfield",1983,0,"ICKOVZePhc0"],["Try","P!nk",2012,0,"Bk0PL3fmMdw"],["Son Of My Father","Chicory Tip",1972,0,"U2G2L8T05Bo"],["Baby","Justin Bieber & Ludacris",2010,0,"GqWYJT-iMTw"],["El Baile del Gorila","Melody",2001,0,"T_IqMHCldMQ"],["Hello","Adele",2015,0,"Ei8UnOPJX7w"],["Let It Be","The Beatles",1970,0,"QDYfEBY9NM4"],["Se Me Enamora el Alma","Isabel Pantoja",1989,0,"wC-zJQPkg9A"],["Get It On","T. Rex",1971,0,"cp1m4B3HRhg"],["Ironic","Alanis Morissette",1995,0,"AakBK5leleE"],["Fantastic Shine","Love of Lesbian",2013,0,"-QPhc9Y9EC8"],["Tusa","KAROL G & Nicki Minaj",2019,0,"mgoLdQZl_pQ"],["Sincericidio","Leiva",2016,0,"wQRzPU1hIYE"],["These Days","Rudimental, Jess Glynne, Macklemore & Dan Caplen",2018,0,"u6BFq0rPeDU"],["Sucker","Jonas Brothers",2019,0,"73ouhDibImA"],["FRIENDS","Marshmello & Anne-Marie",2018,0,"UgM1RTch8Rw"],["Ya No Quiero Ná","Lola Indigo",2018,0,"TDQ9i4jbvmo"],["Viaje con nosotros","Orquesta Mondragon",1980,0,"1MoyZ-cbxO0"],["Part-Time Lover","Stevie Wonder",1985,0,"MpDM6ygsb20"],["Satisfaction","Benny Benassi & The Biz",2002,0,"f0VRcmBEJUw"],["All The Things She Said","t.A.T.u.",2002,0,"ujpvNvSgcic"],["Murder On The Dancefloor","Sophie Ellis-Bextor",2001,0,"TEGkUHzd8hI"],["Blanco y Negro","Malú",2010,0,"F9Jwoz1VcwA"],["CAN'T STOP THE FEELING! (from DreamWorks Animation's \"TROLLS\")","Justin Timberlake",2016,0,"6p3E7OMw52g"],["Mi Religión","Nil Moliner",2019,0,"G3kDqV7Hm6o"],["I'm Outta Love","Anastacia",2000,0,"-48dP1VwgNg"],["La Mordidita","Ricky Martin & Yotuel",2015,0,"5Ulr4o-WZgM"],["That's the Way (I Like It)","KC & The Sunshine Band",1975,0,"IdfZUZ_rWCI"],["Don't Leave Me This Way","The Communards & Sarah Jane Morris",1986,0,"O-M2RWPRN9E"],["Purple Rain","Prince",1984,0,"347vCib_lMs"],["La vida pasa felizmente","Luis Aguile",1962,1,"UMqUbBoskVM"],["Scream & Shout","will.i.am & Britney Spears",2013,0,"ED-XKgdt6-4"],["Dolce Vita","Ryan Paris",1983,0,"N0bXTgBSelM"],["All Night Long (All Night)","Lionel Richie",1983,0,"5sBGUyUnqwM"],["Tiburon","Proyecto Uno",1997,0,"LZ9N98wJjTc"],["Aire","Pedro Marin",1980,0,"uSDzGOYjZ0M"],["Ain't Nobody (Loves Me Better)","Felix Jaehn & Jasmine Thompson",2015,0,"iTS_8SpWa8I"],["Rock DJ","Robbie Williams",2000,0,"h8b-IS2FqZ4"],["You're Beautiful","James Blunt",2005,0,"_UlHGUHehPE"],["I Gotta Feeling","Black Eyed Peas",2009,0,"DEBJtxVcwwA"],["YMCA","Village People",1978,0,"7-F8wkjKWg8"],["Juntos","Paloma San Basilio",1981,0,"W4E4YPokhPs"],["Yeah!","USHER, Lil Jon & Ludacris",2004,0,"XGXZOQ8yTU4"],["Never Gonna Give You Up","Rick Astley",1987,0,"lYBUbBu4W08"],["Greased Lightnin'","John Travolta",1978,0,"Y1ChbwFlyuE"],["Bimbó","Georgie Dann",1992,1,"5BT_VnCFqrE"],["Duro De Pelar","Rebeca",1996,0,"phtL9MoV5pw"],["Enseñame a Cantar","Micky",1977,0,"sRkC7hsRDQI"],["Una Noche Más","Jennifer Lopez",1999,0,"z6UKTYHkSkM"],["Complicated","Avril Lavigne",2002,0,"DTtb9rt1tnk"],["Enola Gay","Orchestral Manoeuvres In The Dark",1980,0,"dJ7JtLY8jIE"],["Que La Detengan","David Civera",2002,0,"OHrerWgCheI"],["Mood","24kGoldn & iann dior",2020,0,"UNOtbkQxECI"],["Don't Cha","The Pussycat Dolls & Busta Rhymes",2005,0,"pj6lFWASTOM"],["Simply Irresistible","Robert Palmer",1988,0,"TlMMVmq5r8M"],["I Like The Way","Bodyrockers",2005,0,"e0S7I39MbNc"],["Cien gaviotas","Duncan Dhu",1986,0,"htzljEZv7P4"],["Quevedo: Bzrp Music Sessions, Vol. 52/66","Bizarrap & Quevedo",2022,0,"bfH2AO-oek0"],["Bleeding Love","Leona Lewis",2007,0,"5gJVzv7yt1M"],["Mayores","Becky G & Bad Bunny",2017,0,"zk24FRDya1g"],["Laura no està","Nek",1997,0,"GmtdUKZwVUE"],["Arrasando","Thalia",2000,0,"poD3zowrY_I"],["Sweat (A La La La La Long)","Inner Circle",1992,0,"fG6iAyJyDq8"],["La Bilirrubina","Juan Luis Guerra 4.40",1990,0,"BF3yLhIgkXU"],["Asi Me Gusta a Mi","Chimo Bayo",1991,0,"J2XdRx-RJ5c"],["Amigos para Siempre","Los Manolos",1992,0,"at6Ba7hqQx8"],["Salir","Extremoduro",1998,0,"3tYVVuv18s0"],["Hung Up","Madonna",2005,0,"20OGm_-RebE"],["The Passenger","Iggy Pop",1977,0,"1r08Ca8fk5Y"],["The Only Thing That Looks Good On Me Is You","Bryan Adams",1996,0,"0NntnPk6fAc"],["Don't Worry Be Happy","Bobby McFerrin",1988,0,"qTuntvl6oLQ"],["Mamma Mia","ABBA",1975,0,"KMViJKmAV4M"],["There's Nothing Holdin' Me Back","Shawn Mendes",2017,0,"Ztdc7TcPdAA"],["Hawái","Maluma",2020,0,"n_2ZYU72BYQ"],["Bitch","Meredith Brooks",1997,0,"zIAku-Qwfl0"],["Save Your Tears","The Weeknd",2020,0,"RmYCOm4ehKs"],["Boys","Sabrina",1987,0,"_OIPDU8kCNo"],["Lobo-hombre en París","La Unión",1984,0,"fr8nrghNONY"],["Girls Just Want to Have Fun","Cyndi Lauper",1983,0,"gvLMhpzYic0"],["Voyage voyage","Desireless",1986,0,"B9uNTT5WBSQ"],["I Promised Myself","Nick Kamen",1990,0,"hq4ZF1b5lHA"],["Johnny Techno Ska","Paco Pil",1994,0,"KpLyE9rNDi0"],["Calma","Pedro Capó & Farruko",2018,0,"bheLTGZH0mo"],["We Are Young","fun. & Janelle Monáe",2011,0,"f_K_0SNaRk0"],["Antes Muerta Que Sencilla","María Isabel",2004,0,"NY09TPguu4o"],["Gypsy Woman (She's Homeless)","Crystal Waters & The Basement Boys",1991,0,"NqThf-MpCjs"],["Here Comes the Hotstepper","iNi Kamoze",1994,0,"354zVBILYPM"],["Conga!","Miami Sound Machine",1985,0,"VVRHtUes7go"],["Ella Elle L A","Kate Ryan",2008,0,"OanCwc6Rf6E"],["It's a Sin","Pet Shop Boys",1987,0,"uastkmSSdZU"],["Let Me Out","Dover",2006,0,"y1n1i9a0dj4"],["Rockabye","Clean Bandit, Anne-Marie & Sean Paul",2016,0,"20Oi5-nehmM"],["Yo Quiero Bailar","Sonia Y Selena",2001,0,"HVqaoSb9lEU"],["Beautiful Girls","Sean Kingston",2007,0,"_Wxfu7Th2S8"],["Saturday Night","Whigfield",1992,0,"uXNVLGiKZLI"],["Madre Tierra (Oye)","Chayanne",2014,0,"AFyBQI3q6kM"],["¿Porqué te vas?","Jeanette",1974,0,"z0R33XAizPY"],["One Dance","Drake, Wizkid & Kyla",2016,0,"5LFB3qdmZBM"],["Mon Amour","zzoilo & Aitana",2021,0,"rekzo7EAL24"],["Budapest","George Ezra",2013,0,"NmGJTv8-yM0"],["Lo echamos a suertes","Ella Baila Sola",1996,0,"zdBDmW9LNu8"],["Bienvenidos","Miguel Ríos",1982,0,"Z6jod4ISsWE"],["Agapimu","Ana Belén",1979,0,"MdBIrGXgHso"],["Because the Night","Patti Smith",1978,0,"DO0yaw3Wj1A"],["Basket Case","Green Day",1994,0,"gS86jipcKzw"],["Ai Se Eu Te Pego","Michel Teló",2011,0,"E4yegA6JFtk"],["American Pie","Don McLean",1971,0,"iX_TFkut1PM"],["Can't Get You out of My Head","Kylie Minogue",2001,0,"uYANAvwvPBg"],["Stars On 45","Stars On 45",1981,0,"VXcWSppu3A8"],["Wake Me Up","Avicii",2013,0,"K9fISloOznc"],["Price Tag","Jessie J & B.o.B",2011,0,"kn5VnkEGxzo"],["Love Shack","The B-52's",1989,0,"LXZFtJceQC4"],["Creep","Radiohead",1992,0,"zFYEYRcjK2g"],["Rise Up","Yves Larock",2007,0,"kIELPa_tvy8"],["Tubthumping","Chumbawamba",1997,0,"yW5oTzftgjY"],["I WANNA BE YOUR SLAVE","Måneskin",2021,0,"0T-BCIFeqq8"],["Bye Bye Bye","*NSYNC",2000,0,"fxHjlCBHuzA"],["Seven Nation Army","The White Stripes",2003,0,"D_QLxj8jCF0"],["I'm Too Sexy","Right Said Fred",1991,0,"NzPyTrvrtD4"],["Do You Want To","Franz Ferdinand",2005,0,"LjrKPlKW9Kk"],["Back for Good","Take That",1995,0,"wdOwlQZmLCk"],["Mr. Jones","Counting Crows",1993,0,"x_dtKRzbCTU"],["About Damn Time","Lizzo",2022,0,"j5n5YzMm5LY"],["Hot Stuff","Donna Summer",1979,0,"nYMeJSehCe4"],["Little L","Jamiroquai",2001,0,"GbxbDeMC0BE"],["We Are The World","U.S.A. For Africa",1985,0,"mIqhl0rH0Wc"],["Nunca volverá","El Sueño de Morfeo",2005,0,"uJFliKTG_l0"],["Wake Me Up Before You Go-Go","Wham!",1984,0,"R14lGgHgVJM"],["Single Ladies (Put a Ring on It)","Beyoncé",2008,0,"BKQzEN7kFSw"],["TiK ToK","Kesha",2009,0,"RxUZLmN5RsY"],["Ni Mas Ni Menos","Los Chichos",1974,1,"NB9bKtr56-w"],["I Don't Want A Lover","Texas",1989,0,"XUHjPDHqA-M"],["Volver, Volver","Vicente Fernández",1972,1,"1JVzMwv3YpQ"],["Pump Up The Jam","Technotronic",1989,0,"y_-SP55sRig"],["Everybody (Backstreet's Back)","Backstreet Boys",1997,0,"J47YIH1XCGE"],["Kings & Queens","Ava Max",2020,0,"azURmalkrSs"],["More Than This","Roxy Music",1982,0,"wwXtPu-iA4Q"],["Stayin Alive","Bee Gees",1977,0,"vOIeXBEKeLc"],["MMMBop","Hanson",1997,0,"S3Oyipl36YQ"],["Baila el Chiki Chiki","Rodolfo Chikilicuatre & Tata Golosa",2008,0,"LK1PFanXSe0"],["Airplanes","B.o.B & Hayley Williams",2010,0,"pfEZW-1eDl8"],["Kiss Me More","Doja Cat & SZA",2021,0,"ui7M7j7caHA"],["No Rompas Mi Corazón","Coyote Dax",2001,0,"asN6B3aDHu8"],["Historias de amor","OBK",1991,0,"Ex6ubb2egJ4"],["Borriquito","Peret",1971,0,"yRzspOVaKgM"],["Yo no soy esa","Mari Trini",1971,0,"vppXh8enqpM"],["Summer","Calvin Harris",2014,0,"KSgKKSny0Qo"],["Lady","Modjo",2000,0,"MR3uP7IYz44"],["Human","The Killers",2008,0,"bRXTMuH2WVc"],["Issues","Julia Michaels",2017,0,"EFWmcBHQ8UU"],["Sugar Baby Love","The Rubettes",1974,0,"C9TGlhaZACs"],["Escuela de Calor","Radio Futura",1984,0,"XxQU9M6BGLg"],["Wannabe","Spice Girls",1996,0,"M6hfGnEuu5Q"],["I Don't Feel Like Dancin'","Scissor Sisters",2006,0,"JBUs7P2kIAs"],["María Caipirinha","Carlinhos Brown & DJ Dero",2006,0,"bL0dRs94qTg"],["Faith","George Michael",1987,0,"3910AceMvcc"],["Blue (Da Ba Dee)","Eiffel 65 & Gabry Ponte",1998,0,"NrVqLGQlieA"],["Gettin' Jiggy Wit It","Will Smith",1998,0,"pnL0YTL0xxw"],["Nada Que Perder","Conchita",2007,0,"uYmTPWyhNRA"],["Angie","The Rolling Stones",1973,0,"aVLBF-UKevY"],["Bailando por Ahi","Juan Magán",2012,0,"tYclh6A0G9g"],["Dynamite","BTS",2020,0,"HaEYUJ2aRHs"],["El Jardín Prohibido","Sandro Giacobbe",1976,1,"HMcqms20vDs"],["Vida de Rico","Camilo",2020,0,"NpNyxZv8Hj4"],["Cryin'","Aerosmith",1993,0,"J8zdiovUSGQ"],["Mr. Saxobeat","Alexandra Stan",2010,0,"vnLGfbovJNw"],["Perfect Strangers","Jonas Blue & JP Cooper",2016,0,"91byJDDV3mU"],["Todo De Ti","Rauw Alejandro",2021,0,"jDVGSXE0fEA"],["Blitzkrieg Bop","Ramones",1976,0,"skdE0KAFCEA"],["Eye of the Tiger","Survivor",1982,0,"S-LO6dctBms"],["What Can I Do","The Corrs & Tin Tin Out",1998,0,"RibtqL3Y0Cg"],["Scream","Michael Jackson & Janet Jackson",1995,0,"8k1yj46xH24"],["Beautiful","Christina Aguilera",2002,0,"f1zLSpzCh9E"],["Bang Bang","Jessie J, Ariana Grande & Nicki Minaj",2014,0,"EkeyidUo_bI"],["Another One Bites The Dust","Queen",1980,0,"uff4dVm0lrM"],["Yellow River","Christie",1970,0,"BzKQ8W5v2Ss"],["Crazy","Gnarls Barkley, CeeLo Green & Danger Mouse",2006,0,"35C6S11qs5c"],["Holding Out for a Hero","Bonnie Tyler",1984,0,"qgHVh5jspsA"],["Stan","Eminem & Dido",2000,0,"HIqQ0PfuPo8"],["We No Speak Americano (Edit)","Yolanda Be Cool & DCup",2010,0,"dzvkbfM8O4Q"],["Que Te Quería","La Quinta Estacion",2009,0,"wbKjY2fEyCU"],["No Scrubs","TLC",1999,0,"nh-Xew1b-W0"],["La Lola","Café Quijano",1999,0,"mDG_trGai5o"],["I Know You Want Me (Calle Ocho)","Pitbull",2009,0,"UcPyNBTkzGE"],["Just Can't Get Enough","Depeche Mode",1981,0,"kcaEdOBAQXU"],["Bad Romance","Lady Gaga",2009,0,"QdaG6pDOz5A"],["Chandelier","Sia",2014,0,"b5KraEeQhoo"],["What You Waiting For?","Gwen Stefani",2004,0,"QwJR4zvhy_w"],["Cuéntame un cuento","Celtas Cortos",1991,0,"KWrpJvrXCKc"],["Da Ya Think I'm Sexy?","Rod Stewart",1978,0,"6F9N-6ITFnA"],["Una Vaina Loca","Fuego",2011,0,"QHrNY_K5cjg"],["Love Me Like You Do","Ellie Goulding",2015,0,"6eW99oNNRvI"],["Where Is The Love?","Black Eyed Peas",2003,0,"RuPr33Jk2A4"],["It's Raining Men","The Weather Girls",1982,0,"1MX53a8lpqQ"],["The Rockafeller Skank","Fatboy Slim",1998,0,"ZocZDQDLKg4"],["Dynamite","Taio Cruz",2010,0,"EQ2T-Tw_drE"],["Heaven Is A Place On Earth","Belinda Carlisle",1987,0,"27j_7AEEEMY"],["Hey Boy Hey Girl","The Chemical Brothers",1999,0,"Aoc2hHVgbcU"],["7 rings","Ariana Grande",2019,0,"XZ868t23Pb4"],["Rock Your Baby","George McCrae",1974,0,"JOzj_KepbXw"],["Love Is In The Air","John Paul Young",1977,0,"ZWzWL-S05fg"],["Life","Des'ree",1998,0,"zKWX64toa9c"],["Lo siento","Beret",2018,0,"rxpjzi3CzVQ"],["Whistle","Flo Rida",2012,0,"_T1UBCiF3ag"],["Cero","Dani Martín",2013,0,"e2XdsQoTo2M"],["We Don't Talk Anymore","Charlie Puth & Selena Gomez",2016,0,"S4O15lbUDj8"],["Forever Young","Alphaville",1984,0,"W5guhMw_EH0"],["The Power","SNAP!",1990,0,"fUwf21uaVvw"],["Locomia","Loco Mía",1989,0,"h9j7CaTfo2g"],["Titanium","David Guetta & Sia",2011,0,"LRPGqNeav_M"],["Jump Around","House Of Pain",1992,0,"G8hrXmfzhBo"],["Mayonesa","Chocolate",2000,0,"nIZ0Kl2ZwrE"],["No Puedo Vivir Sin Ti","Los Ronaldos",1988,1,"puwAUnhx-2s"],["América, América","Nino Bravo",1973,0,"46vgzM40Dj4"],["Me Enamora","Juanes",2007,0,"XHbQvTQPHNw"],["Stereo Love","Edward Maya & Vika Jigulina",2009,0,"3wHyz7uUAO4"],["Don't Go Breaking My Heart","Elton John & Kiki Dee",1976,0,"oi-7N7iJMMw"],["Umbrella","Rihanna & JAY-Z",2007,0,"xXD5tltX9Pg"],["Losing My Religion","R.E.M.",1991,0,"KOztzhNU820"],["Peter Pan","El Canto Del Loco",2008,0,"bJKOEgqpTDQ"],["Feel It Still","Portugal. The Man",2017,0,"EVM1t1AeHT4"],["Escapar (Slipping Away)","Moby & Amaral",2006,0,"-keAd4aigAY"],["Believer","Imagine Dragons",2017,0,"Kx7B-XvmFtE"],["Uptown Funk","Mark Ronson & Bruno Mars",2014,0,"OPf0YbXqDm0"]]};
+{
+const ls={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const ED_ORDER=['original','los40','temazos'].filter(e=>EDS[e]),ED_NAME={original:'Original',los40:'Los 40',temazos:'Temazos'};
+let SEL=ls.get('hst-eds',null);
+if(!Array.isArray(SEL)){let old='original';try{old=localStorage.getItem('hst-ed')||'original'}catch(e){}SEL=[old]}
+SEL=ED_ORDER.filter(e=>SEL.includes(e));if(!SEL.length)SEL=['original'];
+const ED=SEL[0];
+document.title='Entrenador Hitster '+SEL.map(e=>ED_NAME[e]).join(' + ');
+{const box=document.getElementById('edchips');box.innerHTML=ED_ORDER.map(e=>`<button type="button" data-e="${e}" aria-pressed="${SEL.includes(e)}" class="${SEL.includes(e)?'on':''}">${ED_NAME[e]}</button>`).join('');
+ box.onclick=ev=>{const b=ev.target.closest('button');if(!b)return;const v=b.dataset.e;let n=SEL.includes(v)?SEL.filter(x=>x!==v):[...SEL,v];if(!n.length)return;ls.set('hst-eds',ED_ORDER.filter(e=>n.includes(e)));location.reload()}}
+const PFX=ed=>ed==='original'?'hst-':'hst-'+ed+'-';
+const E={};
+for(const ed of ED_ORDER){const p=PFX(ed),o={ST:ls.get(p+'st',{}),FIX:ls.get(p+'fix',{}),TURN:ls.get(p+'turn',0)};o.save=()=>{ls.set(p+'st',o.ST);ls.set(p+'fix',o.FIX);ls.set(p+'turn',o.TURN)};E[ed]=o}
+const songKey=s=>(s.t+'|'+s.a.split(/[&,]/)[0]).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9|]/g,'');
+const S=[];{const seen=new Set();for(const ed of SEL)EDS[ed].forEach((r,i)=>{const s={ed,n:i+1,uid:ed+':'+(i+1),t:r[0],a:r[1],y0:r[2],unc:r[3],id:r[4]};const k=songKey(s);if(seen.has(k))return;seen.add(k);S.push(s)})}
+const UID=new Map(S.map(s=>[s.uid,s]));
+const stOf=s=>E[s.ed].ST[s.n];
+const yr=s=>E[s.ed].FIX[s.n]||s.y0||0;
+const yrE=yr;
+const known=s=>!!yr(s);
+const pending=s=>!E[s.ed].FIX[s.n]&&(s.unc||!s.y0);
+const setFix=(s,v)=>{E[s.ed].FIX[s.n]=v;E[s.ed].save()};
+const cardName=s=>(SEL.length>1?ED_NAME[s.ed]+' · ':'')+'Carta '+s.n;
+const esc=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const save=()=>{for(const ed of SEL)E[ed].save()};
+const DECS=[['all','Todas'],[1900,'Antes de los 60'],[1960,'60s'],[1970,'70s'],[1980,'80s'],[1990,'90s'],[2000,'2000s'],[2010,'2010s'],[2020,'2020s']];
+const inDec=(s,d)=>{if(d==='all')return true;const y=yr(s);if(!y)return false;return d==1900?y<1960:(y>=d&&y<d+10)};
+const inDecE=inDec;
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+function progress(){
+  const dom=S.filter(s=>(stOf(s)?.b||0)>=3).length;
+  document.getElementById('prog').textContent=dom+' de '+S.length+' dominadas';
+  document.getElementById('pbar').style.width=(dom/S.length*100)+'%';
+}
+function pick(pool,lastUid){
+  const cand=pool.filter(s=>s.uid!==lastUid);
+  const due=cand.filter(s=>(stOf(s)?.due||0)<=E[s.ed].TURN);
+  const from=(due.length?due:cand);
+  const w=from.map(s=>1/((stOf(s)?.b||0)+1)**2);
+  let r=Math.random()*w.reduce((a,b)=>a+b,0);
+  for(let i=0;i<from.length;i++){r-=w[i];if(r<=0)return from[i]}
+  return from[0];
+}
+const pickE=pick;
+function grade(s,g){const o=E[s.ed];const st=o.ST[s.n]||{b:0,due:0};o.TURN++;
+  if(g===1)st.b=Math.min(st.b+1,5);else if(g===2)st.b=Math.max(st.b-1,0);else st.b=0;
+  const gaps=[3,8,20,45,90,160];st.due=o.TURN+(g===3?3:gaps[st.b]);o.ST[s.n]=st;o.save();progress()}
+const gradeE=grade;
+const scoreYear=(guess,real)=>{const d=Math.abs(guess-real);return d===0?['¡Clavado!',1]:d<=2?['Casi: era '+real,2]:['No: era '+real+' (te has ido '+d+' años)',3]};
+
+/* ---------- reproductor de YouTube tapado ---------- */
+const ytwrap=document.getElementById('ytwrap'),ytcover=document.getElementById('ytcover'),ytst=document.getElementById('ytst');
+let YTP=null,ytReady=false,ytErr=null,ytState=-1;
+const ytStat=t=>{ytst.textContent=t};
+const showDisc=on=>ytwrap.classList.toggle('off',!on);
+window.onYouTubeIframeAPIReady=()=>{
+  YTP=new YT.Player('ytp',{width:200,height:200,playerVars:{playsinline:1,controls:0,disablekb:1,rel:0,fs:0,iv_load_policy:3},
+    events:{onReady:()=>{ytReady=true},
+      onError:e=>{ytErr=e.data;ytwrap.classList.remove('play');ytStat('Esta canción no se puede poner aquí.')},
+      onStateChange:e=>{ytState=e.data;ytwrap.classList.toggle('play',e.data===1);if(e.data===1)ytStat('Sonando…');else if(e.data===3)ytStat('Cargando…')}}});
+};
+{const t=document.createElement('script');t.src='https://www.youtube.com/iframe_api';t.onerror=()=>ytStat('No se ha podido cargar el reproductor (¿sin conexión?).');document.head.appendChild(t)}
+function playSong(s){
+  if(!ytReady){ytStat('El reproductor aún está cargando, prueba en un segundo.');return false}
+  ytErr=null;ytState=-1;ytStat('Cargando…');
+  YTP.loadVideoById({videoId:s.id,startSeconds:0});
+  return true;
+}
+function stopSong(){try{if(ytReady)YTP.pauseVideo()}catch(e){}ytwrap.classList.remove('play');ytStat('')}
+// espera a que empiece a sonar (los anuncios cuentan como "cargando")
+async function waitPlaying(maxMs){
+  const end=Date.now()+maxMs;
+  while(Date.now()<end){if(ytErr!=null)return false;if(ytState===1)return true;await wait(250)}
+  return ytState===1;
+}
+
+/* ---------- voz ---------- */
+const synth=window.speechSynthesis;
+let VOICE=null;
+function pickVoice(){if(!synth)return;const v=synth.getVoices();VOICE=v.find(x=>x.lang==='es-ES')||v.find(x=>x.lang&&x.lang.startsWith('es'))||null}
+if(synth){pickVoice();synth.onvoiceschanged=pickVoice}
+function say(txt){return new Promise(res=>{
+  if(!synth){res();return}
+  const u=new SpeechSynthesisUtterance(txt);u.lang='es-ES';if(VOICE)u.voice=VOICE;u.rate=1;
+  let done=false;const fin=()=>{if(!done){done=true;res()}};
+  u.onend=fin;u.onerror=fin;synth.speak(u);
+  setTimeout(fin,Math.max(4000,txt.length*120));
+})}
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+const NUM={uno:1,un:1,dos:2,tres:3,cuatro:4,cinco:5,seis:6,siete:7,ocho:8,nueve:9,diez:10,once:11,doce:12,trece:13,catorce:14,quince:15,dieciséis:16,dieciseis:16,diecisiete:17,dieciocho:18,diecinueve:19,veinte:20,veintiuno:21,veintiún:21,veintidós:22,veintidos:22,veintitrés:23,veintitres:23,veinticuatro:24,veinticinco:25,veintiséis:26,veintiseis:26,veintisiete:27,veintiocho:28,veintinueve:29,treinta:30,cuarenta:40,cincuenta:50,sesenta:60,setenta:70,ochenta:80,noventa:90};
+function parseYear(t){
+  t=t.toLowerCase();
+  const m=t.match(/(19|20)\d\d/);if(m)return +m[0];
+  const m2=t.match(/\b(\d{2})\b/);
+  let base=0,rest=t;
+  if(/mil novecientos/.test(t)){base=1900;rest=t.split('mil novecientos')[1]}
+  else if(/dos mil/.test(t)){base=2000;rest=t.split('dos mil')[1]}
+  else if(m2){const v=+m2[1];return v>=30?1900+v:2000+v}
+  let n=0;for(const w of rest.split(/[\s-]+/)){if(NUM[w]!=null)n+=NUM[w]}
+  if(base)return base+n;
+  if(n>=30&&n<100)return 1900+n;
+  return null;
+}
+let HEARD='';
+const STOP=new Set(['the','a','an','of','and','to','in','on','my','me','you','i','it','is','el','la','los','las','de','del','y','e','que','en','un','una','con','por','mi','tu','te','se','lo','no','feat','with','ft']);
+const ROM={i:1,ii:2,iii:3,iv:4,v:5,vi:6,vii:7,viii:8,ix:9,x:10,primera:1,segunda:2,tercera:3,cuarta:4,quinta:5,sexta:6,uve:5};
+// pasa una palabra a cómo suena (para que Bacara = Bakara, Massiel = Maciel, Fórmula V = Fórmula Quinta)
+const phon=w=>{if(/^\d+$/.test(w))return w;if(ROM[w]!=null)return String(ROM[w]);if(NUM[w]!=null)return String(NUM[w]);
+  w=w.replace(/oo/g,'u').replace(/ee/g,'i').replace(/ea/g,'i').replace(/ck/g,'k').replace(/sh/g,'ch').replace(/th/g,'t').replace(/gh/g,'').replace(/w/g,'u').replace(/([^aeiou])y/g,'$1i');
+  return w.replace(/ph/g,'f').replace(/ch/g,'#').replace(/h/g,'').replace(/#/g,'ch').replace(/qu/g,'k').replace(/c([eiy])/g,'s$1').replace(/c/g,'k').replace(/z/g,'s').replace(/v/g,'b').replace(/ll/g,'y').replace(/y$/,'i').replace(/(.)\1+/g,'$1')};
+const toks=s=>String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9 ]/g,' ').split(/\s+/).filter(w=>w&&!STOP.has(w)).map(phon).filter(Boolean);
+const skel=w=>w.replace(/[aeiou]/g,'').replace(/(.)\1+/g,'$1').replace(/[td]$/,'');
+function lev(a,b){let m=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){let prev=m[0];m[0]=i;for(let j=1;j<=b.length;j++){const t=m[j];m[j]=Math.min(m[j]+1,m[j-1]+1,prev+(a[i-1]===b[j-1]?0:1));prev=t}}return m[b.length]}
+function near(a,b){if(a===b)return true;if(a.length>=4&&b.length>=4){const sa=skel(a),sb=skel(b);if(sa.length>=2&&sb.length>=2&&lev(sa,sb)<=(Math.max(sa.length,sb.length)>=4?1:0))return true}if(a.length<4||b.length<4)return false;if(a.startsWith(b.slice(0,4))&&Math.abs(a.length-b.length)<=3)return true;
+  let m=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){let prev=m[0];m[0]=i;for(let j=1;j<=b.length;j++){const t=m[j];m[j]=Math.min(m[j]+1,m[j-1]+1,prev+(a[i-1]===b[j-1]?0:1));prev=t}}return m[b.length]<=Math.floor(Math.max(a.length,b.length)/4)}
+const toksAll=s=>String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9 ]/g,' ').split(/\s+/).filter(Boolean).map(phon).filter(Boolean);
+function fuzzy(heard,target){let H=toks(heard),T=toks(target);if(!T.length){T=toksAll(target);H=toksAll(heard)}if(!T.length)return false;const hit=T.filter(t=>H.some(w=>near(w,t))).length;return hit/T.length>=0.5}
+const artistOk=(heard,a)=>a.split(/\s*(?:&|,|\by\b|feat\.?)\s*/i).filter(Boolean).some(x=>fuzzy(heard,x));
+function listenOnce(ms){return new Promise(res=>{
+  let r;try{r=new SR()}catch(e){res({err:true});return}
+  r.lang='es-ES';r.interimResults=false;r.maxAlternatives=3;r.continuous=false;
+  let out=null,done=false;
+  const fin=()=>{if(done)return;done=true;clearTimeout(to);try{r.abort()}catch(e){}res(out)};
+  r.onresult=e=>{const alts=[...e.results[e.results.length-1]].map(a=>a.transcript);let y=null;for(const a of alts){y=parseYear(a);if(y)break}out={y,txt:alts[0]||''};fin()};
+  r.onerror=e=>{if(e.error==='not-allowed'||e.error==='service-not-allowed')out={err:true};fin()};
+  r.onend=fin;
+  const to=setTimeout(fin,ms);
+  try{r.start()}catch(e){out={err:true};fin()}
+})}
+async function listen(ms,anyText){
+  if(!SR)return null;
+  const end=Date.now()+ms;HEARD='';
+  while(Date.now()<end-400){
+    if(carMode&&!running)return null;
+    const r=await listenOnce(end-Date.now());
+    if(r&&r.err)return 'NOMIC';
+    if(r&&r.txt){HEARD=r.txt;if(anyText)return r.txt;if(r.y)return r.y}
+    await wait(150);
+  }
+  return HEARD||null;
+}
+let carMode=false;
+
+/* ---------- estudio ---------- */
+let DSET=new Set(ls.get('hst-estDecs',['all']).map(String)),cur=null,revealed=false;
+const decBox=document.getElementById('decs');decBox.style.flexWrap='wrap';
+const drawDecBox=()=>{decBox.innerHTML=DECS.map(([v,l])=>`<button type="button" data-d="${v}" aria-pressed="${DSET.has(String(v))}" class="${DSET.has(String(v))?'on':''}">${l}</button>`).join('')};drawDecBox();
+decBox.onclick=e=>{const b=e.target.closest('button');if(!b)return;const v=b.dataset.d;
+  if(v==='all')DSET=new Set(['all']);else{DSET.delete('all');DSET.has(v)?DSET.delete(v):DSET.add(v);if(!DSET.size)DSET.add('all')}
+  ls.set('hst-estDecs',[...DSET]);drawDecBox();next()};
+const modoSel=document.getElementById('modo');
+modoSel.value=ls.get('hst-modo','musica');
+modoSel.onchange=()=>{ls.set('hst-modo',modoSel.value);render()};
+const card=document.getElementById('card'),front=document.getElementById('front'),back=document.getElementById('back'),ctrl=document.getElementById('ctrl'),verdict=document.getElementById('verdict');
+
+function next(){
+  stopSong();
+  const pool=S.filter(s=>DSET.has('all')||[...DSET].some(d=>inDec(s,+d)));
+  if(!pool.length){front.innerHTML='<div class="q">No hay cartas en esa década todavía.</div>';ctrl.innerHTML='';return}
+  cur=pick(pool,cur&&cur.uid);revealed=false;verdict.textContent='';render();
+}
+function render(){
+  if(!cur)return;const s=cur,m=modoSel.value,lv=stOf(s)?.b||0;
+  card.classList.remove('flip');
+  showDisc(m==='musica');
+  let body;
+  if(m==='musica')body=`<div class="q" style="text-align:center">🎵 ¿Qué canción es?</div><div class="qs">Dale a «Escuchar»: suena aquí mismo, sin ver el título. Piensa año, intérprete y título, y dale la vuelta.</div>`;
+  else if(m==='titulo')body=`<div><div class="qs">Título</div><div class="q">${esc(s.t)}</div></div><div class="qs">¿Quién la canta y de qué año es?</div>`;
+  else if(m==='artista')body=`<div><div class="qs">Intérprete</div><div class="q">${esc(s.a)}</div></div><div class="qs">¿Qué canción es (de las del juego) y de qué año?</div>`;
+  else body=`<div><div class="q">${esc(s.t)}</div><div class="qs" style="font-size:18px;margin-top:6px">${esc(s.a)}</div></div><div class="qs">¿De qué año es?</div>`;
+  front.innerHTML=`<div class="num"><span>${cardName(s)}</span><span>Nivel ${lv}/5</span></div>${body}`;
+  const y=yr(s);
+  back.innerHTML=`<div class="num"><span>${cardName(s)}</span><span>${pending(s)?'<span class="tag">Año por confirmar</span>':''}</span></div>
+    <div class="yr ${y?'':'unk'}">${y||'Año: mira tu carta'}</div>
+    <div><div class="bt">${esc(s.t)}</div><div class="ba">${esc(s.a)}</div></div>`;
+  ctrl.innerHTML=`<div class="acts two"><button id="play">▶ Escuchar</button><button class="main" id="rev">Dar la vuelta</button></div>
+    ${known(s)?`<div class="ans"><input type="number" inputmode="numeric" id="guess" placeholder="Tu año" aria-label="Tu año"><button id="chk">Comprobar</button>${SR?'<button id="mic" aria-label="Decir el año">🎤</button>':''}</div>`:''}`;
+  bindPlay();
+  document.getElementById('rev').onclick=reveal;
+  const chk=document.getElementById('chk');
+  if(chk){chk.onclick=()=>{const g=+document.getElementById('guess').value;if(g>1800)checkYear(g)};
+    document.getElementById('guess').onkeydown=e=>{if(e.key==='Enter')chk.click()};}
+  const mic=document.getElementById('mic');
+  if(mic)mic.onclick=async()=>{const wasPlaying=ytState===1;if(wasPlaying)YTP.pauseVideo();mic.textContent='…';const g=await listen(6000);mic.textContent='🎤';const y=typeof g==='number'?g:parseYear(String(g||''));if(y){document.getElementById('guess').value=y;checkYear(y)}else{verdict.textContent=g==='NOMIC'?'Chrome no me deja usar el micrófono.':'No te he entendido, prueba otra vez.';if(wasPlaying)YTP.playVideo()}};
+}
+function bindPlay(){
+  const p=document.getElementById('play');if(!p)return;
+  const upd=()=>{p.textContent=ytState===1?'⏸ Parar':'▶ Escuchar'};
+  p.onclick=()=>{if(ytState===1){YTP.pauseVideo();setTimeout(upd,300)}else{showDisc(true);if(YTP&&ytReady&&YTP.getVideoData&&YTP.getVideoData().video_id===cur.id&&ytErr==null)YTP.playVideo();else playSong(cur);setTimeout(upd,1500)}};
+}
+function checkYear(g){const [msg,gr]=scoreYear(g,yr(cur));verdict.textContent=msg;verdict.style.color=gr===1?'var(--ok)':gr===2?'var(--mid)':'var(--bad)';reveal(gr)}
+function reveal(auto){
+  if(revealed)return;revealed=true;card.classList.add('flip');
+  const s=cur;
+  ctrl.innerHTML=`<div class="acts"><button class="g1" data-g="1">La sabía</button><button class="g2" data-g="2">Casi</button><button class="g3" data-g="3">Fallé</button></div>
+    <div class="acts two" style="margin-top:8px"><button id="play">▶ Escuchar</button><button class="ghost" id="fix">${pending(s)?'Poner el año de la carta':'Corregir año'}</button></div><div id="fixbox"></div>`;
+  bindPlay();
+  ctrl.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{grade(s,+b.dataset.g);next()});
+  document.getElementById('fix').onclick=()=>fixBox(s,document.getElementById('fixbox'),()=>{revealed=false;render();reveal()});
+  if(typeof auto==='number')ctrl.querySelector(`[data-g="${auto}"]`).focus();
+}
+function fixBox(s,el,after){
+  el.innerHTML=`<div class="edit"><input type="number" inputmode="numeric" value="${yr(s)||''}" aria-label="Año de la carta"><button class="main">Guardar</button></div>`;
+  const inp=el.querySelector('input');inp.focus();
+  el.querySelector('button').onclick=()=>{const v=+inp.value;if(v>1800&&v<2100){setFix(s,v);after()}};
+}
+
+/* ---------- coche ---------- */
+let running=false,lastCar=null,lock=null;
+const carGo=document.getElementById('carGo'),carQ=document.getElementById('carQ'),carA=document.getElementById('carA'),carSt=document.getElementById('carSt');
+const carDec=document.getElementById('carDec');
+const CEDS=new Set(SEL);
+const carSongs=()=>S;
+let CDEC=new Set(ls.get('hst-carDecs',['all']).map(String));
+function drawCarDec(){carDec.innerHTML=DECS.map(([v,l])=>`<button type="button" data-d="${v}" aria-pressed="${CDEC.has(String(v))}" class="${CDEC.has(String(v))?'on':''}">${l}</button>`).join('')}
+carDec.onclick=e=>{const b=e.target.closest('button');if(!b)return;const v=b.dataset.d;
+  if(v==='all')CDEC=new Set(['all']);else{CDEC.delete('all');CDEC.has(v)?CDEC.delete(v):CDEC.add(v);if(!CDEC.size)CDEC.add('all')}
+  ls.set('hst-carDecs',[...CDEC]);drawCarDec()};
+drawCarDec();
+const inCarDec=s=>CDEC.has('all')||[...CDEC].some(d=>inDecE(s,+d));
+const carStat=t=>{carSt.textContent=t};
+for(const id of ['carModo','carSeg','carPausa','carMic','carObj']){const el=document.getElementById(id);const v=ls.get('hst-'+id,null);if(v!=null){el.value=v;if(el.selectedIndex<0)el.selectedIndex=v>0?1:0}el.addEventListener('change',()=>ls.set('hst-'+id,el.value))}
+async function wake(on){try{if(on&&navigator.wakeLock)lock=await navigator.wakeLock.request('screen');else if(lock){lock.release();lock=null}}catch(e){}}
+document.addEventListener('visibilitychange',()=>{if(running&&document.visibilityState==='visible')wake(true)});
+const SES={1:0,2:0,3:0};
+const ROUND={n:0,left:0};
+// pitido corto de fin de ronda
+function beep(){try{const C=window.AudioContext||window.webkitAudioContext;const c=new C();[0,0.28].forEach((t,k)=>{const o=c.createOscillator(),g=c.createGain();o.type='sine';o.frequency.value=k?1175:880;g.gain.setValueAtTime(0.0001,c.currentTime+t);g.gain.exponentialRampToValueAtTime(0.4,c.currentTime+t+0.02);g.gain.exponentialRampToValueAtTime(0.0001,c.currentTime+t+0.22);o.connect(g);g.connect(c.destination);o.start(c.currentTime+t);o.stop(c.currentTime+t+0.25)});setTimeout(()=>c.close(),1200)}catch(e){}}
+const decName=()=>{if(CDEC.has('all'))return '';const L=DECS.filter(([v])=>CDEC.has(String(v))).map(([,l])=>l.replace('Antes de los 60','antes de los 60').replace(/^(\d0)s$/,'los $1').replace(/^(\d{4})s$/,'los $1'));return L.length?' de '+L.join(', ').replace(/, ([^,]*)$/,' y $1'):''};
+const showScore=()=>{document.getElementById('carScore').textContent=(SES[1]+SES[2]+SES[3])?'Esta ronda: '+SES[1]+' bien · '+SES[2]+' casi · '+SES[3]+' fallos':''};
+// «Solo escucho»: mazo barajado que no repite hasta que han salido todas
+// Ronda: cada Empezar baraja todas las canciones marcadas; no se repite ninguna hasta acabarlas
+let RDECK=null,RKEY='',CUR=null,LOOP=false,WANT=false;
+// «Escuchar entera»: 1 = pedido, 2 = sonando entera, 3 = seguir con la ronda
+let FST=0;const carFull=document.getElementById('carFull');
+carFull.onclick=()=>{if(FST===0)FST=1;else if(FST===2)FST=3};
+function deal(pool,base){
+  const key=pool.map(s=>s.uid).sort().join(',');
+  const byU=new Map(pool.map(s=>[s.uid,s]));
+  if(!RDECK||key!==RKEY||!RDECK.length){
+    const a=pool.map(s=>s.uid);for(let k=a.length-1;k>0;k--){const j=Math.floor(Math.random()*(k+1));[a[k],a[j]]=[a[j],a[k]]}
+    if(lastCar&&a.length>1&&a[0]===lastCar.uid)a.push(a.shift());
+    RDECK=a;RKEY=key;
+  }
+  const u=RDECK.shift();CUR=u;
+  ROUND.n=pool.length;ROUND.left=RDECK.length;return byU.get(u);
+}
+const OBJ={todo:'ayt',at:'at',a:'a',t:'t',y:'y'};
+const objName=o=>({ayt:'el intérprete, el título y el año',at:'el intérprete y el título',ay:'el intérprete y el año',yt:'el título y el año',a:'el intérprete',t:'el título',y:'el año'}[o]||'la respuesta');
+carGo.onclick=async()=>{
+  if(running){running=false;synth&&synth.cancel();stopSong();carFull.style.display='none';FST=0;if(CUR&&RDECK){RDECK.unshift(CUR);ROUND.left=RDECK.length}CUR=null;carGo.textContent='Empezar';carQ.textContent='Parado. Dale a Empezar y sigue por donde iba.';carA.textContent='';carStat('');wake(false);return}
+  if(!synth){carQ.textContent='Este navegador no puede hablar. Ábrelo en Chrome.';return}
+  if(LOOP){WANT=true;carGo.textContent='…';return}
+  running=true;LOOP=true;carMode=true;carGo.textContent='Parar';wake(true);
+  if(!RDECK||!RDECK.length){RDECK=null;SES[1]=SES[2]=SES[3]=0;showScore();document.getElementById('carRound').textContent=''}
+  showDisc(true);
+  let said='';
+  while(running){
+    let m=document.getElementById('carModo').value;
+    const pausa=+document.getElementById('carPausa').value*1000,seg=+document.getElementById('carSeg').value*1000,mic=+document.getElementById('carMic').value>0;
+    let o=OBJ[document.getElementById('carObj').value]||'ayt';
+    if(m==='titulo')o=o.replace('t','')||'ay';
+    if(m==='artista')o=o.replace('a','')||'ty';
+    if(m==='ambos')o='y';
+    if(m!=='anyo'&&said!==m+o){said=m+o;await say((said.length&&lastCar?'':'Vamos allá. ')+'Adivina '+objName(o)+'.');if(!running)break}
+    const base=carSongs();let pool=base.filter(inCarDec);
+    if(m==='anyo'||o.includes('y'))pool=pool.filter(s=>!!yrE(s));
+    if(!pool.length){await say('No hay canciones con ese filtro.');break}
+    const s=deal(pool,base);lastCar=s;const y=yrE(s);
+    document.getElementById('carRound').textContent='Canción '+(ROUND.n-ROUND.left)+' de '+ROUND.n;
+    const A=s.a.replace(/\.$/,'');
+    carA.textContent='';carStat('');
+    let full=false;
+    if(m==='musica'){
+      carQ.textContent='🎵';
+      let ok=playSong(s)&&await waitPlaying(20000);
+      if(ok){
+        const end=Date.now()+seg;
+        FST=0;carFull.textContent='🎵 Escuchar entera';carFull.style.display='';
+        while(running&&Date.now()<end&&FST===0){if(ytErr!=null)break;await wait(250)}
+        if(running&&FST===1){
+          full=true;FST=2;carFull.textContent='⏭ Seguir con la ronda';
+          carQ.textContent=s.t;carA.textContent=s.a+(y?' · '+y:'')+(CEDS.size>1?' · '+ED_NAME[s.ed]:'');carStat('Sonando entera');
+          while(running&&FST===2&&ytState!==0&&ytErr==null)await wait(250);
+        }
+        carFull.style.display='none';FST=0;
+        stopSong();
+      }else{stopSong()}
+      if(!running)break;
+      if(!ok){carStat('Esta canción no se puede poner aquí: te digo el título.');m='titulo';o=o.replace('t','')||'ay'}
+    }
+    if(!full){
+    let q='',a;
+    if(m==='anyo'){q='Año '+y+'. Dime una canción del juego de ese año.';
+      const mates=base.filter(x=>yrE(x)===y);a=(mates.length>1?'Hay '+mates.length+': ':'')+mates.map(x=>x.t+', de '+x.a).join('. ')+'.'}
+    else{
+      if(m==='titulo')q=s.t+'.';else if(m==='artista')q=s.a+'.';else if(m==='ambos')q=s.t+', de '+s.a+'.';
+      const P=[];
+      if(o.includes('t')&&o.includes('a'))P.push(s.t+', de '+A);else if(o.includes('t'))P.push(s.t);else if(o.includes('a'))P.push(A);
+      if(o.includes('y'))P.push(y?'Del '+y:'El año, míralo en tu carta');
+      a=P.join('. ')+'.';
+    }
+    if(m!=='musica'){carQ.textContent=m==='anyo'?String(y):(m==='artista'?s.a:s.t);carA.textContent=m==='ambos'?s.a:''}
+    if(q){await say(q);if(!running)break}
+    let gr=0;
+    if(mic&&m!=='anyo'){
+      await wait(m==='musica'?200:700);
+      if(!running)break;
+      carStat('🎤 Te escucho…');
+      const txtMode=o!=='y';
+      const g=await listen(pausa+(txtMode?6000:3000),txtMode);if(!running)break;
+      if(g==='NOMIC'){carStat('Chrome no me deja usar el micrófono: dale permiso y vuelve a empezar.');await say('No tengo permiso para el micrófono.');document.getElementById('carMic').value='0';continue}
+      carStat(HEARD?'He entendido: «'+HEARD+'»':'No he oído nada');
+      await wait(300);
+      if(HEARD){
+        const parts=[];let hits=0,tot=0;
+        if(o.includes('a')){tot++;const ok=artistOk(HEARD,s.a);if(ok)hits++;parts.push(o.length>1?(ok?'intérprete, bien':'intérprete, no'):(ok?'bien':'no'))}
+        if(o.includes('t')){tot++;const ok=fuzzy(HEARD,s.t);if(ok)hits++;parts.push(o.length>1?(ok?'título, bien':'título, no'):(ok?'bien':'no'))}
+        if(o.includes('y')&&y){tot++;const gy=typeof g==='number'?g:parseYear(HEARD);
+          if(gy){const dd=Math.abs(gy-y);if(dd===0){parts.push(o.length>1?'año clavado':'clavado');hits++}else if(dd<=2){parts.push(o.length>1?'año casi':'casi');hits+=.5}else parts.push(o.length>1?'año no':'no')}else parts.push('el año no lo he pillado')}
+        gr=tot&&hits>=tot?1:hits>0?2:3;
+        await say(gr===1?'¡Bien!':parts.join(', ').replace(/^./,c=>c.toUpperCase())+'.');
+      }
+    }else await wait(pausa);
+    if(!running)break;
+    carQ.textContent=s.t;
+    carA.textContent=s.a+(y?' · '+y:'')+(CEDS.size>1?' · '+ED_NAME[s.ed]:'');
+    await say(a);
+    if(!running)break;
+    if(gr){gradeE(s,gr);SES[gr]++;showScore()}
+    CUR=null;
+    await wait(1200);
+    }else{CUR=null;carStat('');await wait(600)}
+    if(running&&ROUND.left===0){
+      beep();await wait(700);
+      const tot=SES[1]+SES[2]+SES[3];
+      let msg='Ronda acabada: '+ROUND.n+' canciones'+decName()+'.';
+      if(tot)msg+=' '+SES[1]+' bien, '+SES[2]+' casi y '+SES[3]+' fallos.';
+      carQ.textContent='¡Ronda terminada!';carA.textContent=ROUND.n+' canciones'+(tot?' · '+SES[1]+' bien · '+SES[2]+' casi · '+SES[3]+' fallos':'');carStat('');
+      await say(msg);
+      SES[1]=SES[2]=SES[3]=0;showScore();
+      RDECK=null;running=false;carQ.textContent='¡Ronda acabada!';carA.textContent+=(carA.textContent?' · ':'')+'Dale a Empezar para otra ronda';break
+    }
+  }
+  running=false;LOOP=false;stopSong();carGo.textContent='Empezar';wake(false);
+  if(WANT){WANT=false;setTimeout(()=>carGo.onclick(),0)}
+};
+
+/* ---------- lista ---------- */
+let lf='all';
+const ul=document.getElementById('ul'),buscar=document.getElementById('buscar'),lfil=document.getElementById('lfil');
+const LF=[['all','Todas'],['pend','Año por confirmar'],['flojas','Mis flojas'],['dom','Dominadas']];
+lfil.innerHTML=LF.map(([v,l])=>`<button data-f="${v}" class="${v==='all'?'on':''}">${l}</button>`).join('');
+lfil.onclick=e=>{const b=e.target.closest('button');if(!b)return;lf=b.dataset.f;[...lfil.children].forEach(x=>x.classList.toggle('on',x===b));drawList()};
+buscar.oninput=drawList;
+const norm=x=>x.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
+function drawList(){
+  const q=norm(buscar.value.trim());
+  const items=S.filter(s=>{
+    const b=stOf(s)?.b||0;
+    if(lf==='pend'&&!pending(s))return false;
+    if(lf==='flojas'&&!(stOf(s)&&b<2))return false;
+    if(lf==='dom'&&b<3)return false;
+    return !q||norm(s.t+' '+s.a+' '+yr(s)).includes(q);
+  }).sort((a,b)=>(yr(a)||9999)-(yr(b)||9999));
+  ul.innerHTML=items.length?items.map(s=>{const y=yr(s);return `<li data-u="${s.uid}"><div class="y ${y?'':'u'}">${y||'¿?'}</div>
+    <div><b>${esc(s.t)}</b><span>${esc(s.a)}${pending(s)?' · <span class="tag">por confirmar</span>':''}</span><div class="fx"></div></div>
+    <div class="row" style="flex-wrap:nowrap"><span class="lv">Nv ${stOf(s)?.b||0}</span></div></li>`}).join(''):'<li><div></div><div>Nada por aquí.</div><div></div></li>';
+}
+ul.onclick=e=>{
+  const li=e.target.closest('li[data-u]');if(!li||e.target.closest('.edit'))return;
+  const s=UID.get(li.dataset.u),fx=li.querySelector('.fx');
+  if(fx.innerHTML){fx.innerHTML='';return}
+  fx.innerHTML=`<div class="edit"><input type="number" inputmode="numeric" value="${yr(s)||''}" aria-label="Año"><button class="main">Guardar año</button></div>`;
+  fx.querySelector('button').onclick=()=>{const v=+fx.querySelector('input').value;if(v>1800&&v<2100){setFix(s,v);drawList();progress()}};
+};
+
+{const rb=document.getElementById('reset');let armed=0;
+rb.onclick=()=>{if(!armed){armed=1;rb.textContent='¿Seguro? Toca otra vez para borrar tu progreso';rb.style.borderColor='var(--bad)';setTimeout(()=>{armed=0;rb.textContent='Empezar de cero en lo que tienes marcado';rb.style.borderColor=''},5000);return}
+  for(const ed of SEL){E[ed].ST={};E[ed].TURN=0;E[ed].save()}progress();drawList();armed=0;rb.textContent='Empezar de cero en lo que tienes marcado';rb.style.borderColor='';document.getElementById('resetMsg').textContent='Hecho: progreso borrado. Los años que hayas corregido se mantienen.'}}
+/* ---------- canciones (para leer) ---------- */
+let CLD=new Set(['all']);
+const cdec=document.getElementById('cdec'),clist=document.getElementById('clist'),cbuscar=document.getElementById('cbuscar');
+function drawCDec(){cdec.innerHTML=DECS.map(([v,l])=>`<button type="button" data-d="${v}" aria-pressed="${CLD.has(String(v))}" class="${CLD.has(String(v))?'on':''}">${l}</button>`).join('')}
+cdec.onclick=e=>{const b=e.target.closest('button');if(!b)return;const v=b.dataset.d;
+  if(v==='all')CLD=new Set(['all']);else{CLD.delete('all');CLD.has(v)?CLD.delete(v):CLD.add(v);if(!CLD.size)CLD.add('all')}drawCDec();drawSongs()};
+cbuscar.oninput=()=>drawSongs();
+function drawSongs(){
+  const q=norm(cbuscar.value.trim());
+  const items=S.filter(s=>(CLD.has('all')||[...CLD].some(d=>inDec(s,+d)))&&(!q||norm(s.t+' '+s.a+' '+yr(s)).includes(q))).sort((a,b)=>(yr(a)||9999)-(yr(b)||9999)||a.t.localeCompare(b.t));
+  document.getElementById('ccount').textContent=items.length+' canciones';
+  let html='',cy=null;
+  for(const s of items){const y=yr(s)||'Sin año';if(y!==cy){if(cy!==null)html+='</ul>';html+=`<div class="cy">${y}</div><ul class="cl">`;cy=y}
+    html+=`<li><b>${esc(s.t)}</b> <span>· ${esc(s.a)}${pending(s)?' · <span class="tag">por confirmar</span>':''}</span></li>`}
+  clist.innerHTML=items.length?html+'</ul>':'<p class="note">Nada por aquí.</p>';
+}
+drawCDec();
+/* ---------- pestañas ---------- */
+document.querySelector('nav').onclick=e=>{const b=e.target.closest('button');if(!b)return;
+  document.querySelectorAll('nav button').forEach(x=>x.setAttribute('aria-selected',x===b));
+  document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id===b.dataset.v));
+  if(b.dataset.v==='lista'){drawList();stopSong();showDisc(false)}
+  if(b.dataset.v==='canciones'){drawSongs();stopSong();showDisc(false)}
+  if(b.dataset.v==='coche'){stopSong();showDisc(true)}
+  if(b.dataset.v==='estudio'){showDisc(modoSel.value==='musica')}
+  if(b.dataset.v!=='coche'&&running)carGo.click();
+};
+progress();next();stopSong();showDisc(true);
+}
+</script>
+</body>
+</html>
