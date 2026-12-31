@@ -44,13 +44,13 @@ main{max-width:760px;margin:0 auto;padding:16px max(4vw,14px) 40px}
 label.sm{font-size:14px;color:var(--mut);font-weight:600}
 select,input[type=number],input[type=search]{width:100%;min-height:48px;border-radius:12px;border:2px solid var(--line);background:var(--card);padding:8px 12px;font-size:16px}
 /* reproductor tapado */
-.ytwrap{position:relative;width:200px;height:200px;margin:0 auto 12px;border-radius:50%;overflow:hidden}
+.ytwrap{position:relative;width:200px;height:200px;margin:24px auto 12px;border-radius:50%;overflow:hidden}
 .ytwrap.off{position:absolute;left:-9999px;top:0}
 .ytwrap iframe,#ytp{width:200px;height:200px}
 .ytcover{position:absolute;inset:0;background:radial-gradient(circle,#1d0712 0 9%,var(--pk) 10% 30%,#1d0712 31% 33%,var(--pk) 34% 52%,#1d0712 53% 55%,var(--pk) 56%);display:grid;place-items:center;color:#fff;font-weight:800;font-size:13px;text-align:center;padding:30px}
 .ytwrap.play .ytcover{animation:spin 3s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
-.ytst{text-align:center;font-size:14px;color:var(--mut);min-height:22px;margin:-6px 0 8px}
+.ytst{text-align:center;font-size:14px;color:var(--mut);min-height:22px;margin:0 0 8px}
 /* carta */
 .stage{perspective:1400px;margin:14px 0}
 .card{position:relative;height:clamp(300px,62vw,380px);transform-style:preserve-3d;transition:transform .55s cubic-bezier(.3,.7,.2,1)}
@@ -105,7 +105,6 @@ select,input[type=number],input[type=search]{width:100%;min-height:48px;border-r
   </nav>
 </header>
 <main>
-<div class="ytwrap" id="ytwrap"><div id="ytp"></div><div class="ytcover" id="ytcover"></div></div>
 <div class="ytst" id="ytst" aria-live="polite"></div>
 
 <section class="view" id="estudio">
@@ -182,7 +181,8 @@ select,input[type=number],input[type=search]{width:100%;min-height:48px;border-r
   <button class="ghost" id="reset" style="width:100%">Empezar de cero en lo que tienes marcado</button>
   <p class="note" id="resetMsg"></p>
 </section>
-<p id="ver" style="text-align:center;font-size:12px;color:var(--mut);margin:24px 0 8px">Versión 23 · 29 dic</p>
+<div class="ytwrap" id="ytwrap"><div id="ytp"></div><div class="ytcover" id="ytcover"></div></div>
+<p id="ver" style="text-align:center;font-size:12px;color:var(--mut);margin:24px 0 8px">Versión 24 · 31 dic</p>
 </main>
 
 <script>
