@@ -20,11 +20,6 @@ input,select{width:100%;min-height:44px;padding:8px 10px;border-radius:10px;bord
 label{display:block;font-size:14px;color:var(--mut)}
 section{padding:20px 16px;max-width:720px;margin:0 auto}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-</style>
-</head>
-<body>
-
-<style>
 #top{background:var(--clay);color:#fff;padding:18px 16px 26px;border-bottom:4px solid #fff}
 #top .in{max-width:720px;margin:0 auto}
 #top h1{margin:0;font-size:22px;font-weight:700}
@@ -35,6 +30,10 @@ section{padding:20px 16px;max-width:720px;margin:0 auto}
 .big small{font-size:.32em;font-weight:500;margin-left:4px}
 #lab{font-size:15px;opacity:.9;margin-top:6px}
 #sub{font-size:15px;margin-top:4px;min-height:1.5em}
+#scl{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:6px}
+#scl li{display:flex;justify-content:space-between;gap:10px;align-items:baseline;background:rgba(255,255,255,.15);border-radius:10px;padding:8px 12px}
+#scl b{font-family:"Space Grotesk",sans-serif;font-size:22px}
+#scl span{font-size:13px;opacity:.85}
 #meter{height:8px;border-radius:4px;background:rgba(255,255,255,.25);overflow:hidden;margin:16px 0 14px}
 #lvl{height:100%;width:0;background:var(--ball)}
 #go{width:100%;background:var(--ball);color:#1c1410;font-size:18px;min-height:56px}
@@ -43,15 +42,32 @@ section{padding:20px 16px;max-width:720px;margin:0 auto}
 #acts{display:flex;gap:8px;margin-top:10px}
 #acts button{flex:1;background:rgba(255,255,255,.18);color:#fff}
 #msg{margin-top:10px;font-size:15px;min-height:1.4em}
+.card{background:var(--soft);border-radius:14px;padding:16px;margin-bottom:16px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.row button{flex:1}
+.pri{background:var(--clay);color:#fff}
+.note{font-size:14px;color:var(--mut);margin:8px 0 0}
+.lst{list-style:none;padding:0;margin:12px 0 0}
+.lst li{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line);font-size:15px}
+.lst li b{font-family:"Space Grotesk",sans-serif;font-size:18px}
+.lst small{display:block;color:var(--mut);font-size:13px}
+.lst button{min-height:36px;padding:0 10px;font-size:14px;background:transparent;color:var(--mut)}
+ol{padding-left:20px;margin:0}
+ol li{margin-bottom:6px}
 </style>
+</head>
+<body>
+
 <header id="top"><div class="in">
 <h1>Tensión por sonido</h1>
 <select id="rsel" aria-label="Raqueta"></select>
 <div id="read">
-<div class="big"><span id="kg">--</span><small>kg</small></div>
+<div class="big"><span id="hz">--</span><small>Hz</small></div>
 <div id="lab">Da golpecitos en el cordaje</div>
 <div id="sub"></div>
 </div>
+<ul id="scl" aria-label="Tensión según tus escalas"></ul>
 <div id="meter"><div id="lvl"></div></div>
 <button id="go">Empezar a escuchar</button>
 <div id="taps"></div>
@@ -59,35 +75,28 @@ section{padding:20px 16px;max-width:720px;margin:0 auto}
 <div id="msg" role="status"></div>
 </div></header>
 
-<style>
-.card{background:var(--soft);border-radius:14px;padding:16px;margin-bottom:16px}
-.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
-.row button{flex:1}
-.pri{background:var(--clay);color:#fff}
-.note{font-size:14px;color:var(--mut);margin:8px 0 0}
-#hist{list-style:none;padding:0;margin:0}
-#hist li{display:grid;grid-template-columns:1fr auto auto;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line);font-size:15px}
-#hist li b{font-family:"Space Grotesk",sans-serif;font-size:18px}
-#hist button{min-height:36px;padding:0 10px;font-size:14px;background:transparent;color:var(--mut)}
-#calst{font-size:15px;margin:0 0 10px}
-ol{padding-left:20px;margin:0}
-ol li{margin-bottom:6px}
-</style>
 <section>
 
 <div class="card">
-<h2>Calibrar con tu máquina</h2>
-<p id="calst"></p>
-<label for="ct">Tensión de la máquina al encordarla (kg)</label>
-<input id="ct" type="number" inputmode="decimal" step="0.5" min="10" max="35" placeholder="Ej. 24">
-<div class="row"><button class="pri" id="cal">Calibrar con la medida actual</button><button id="uncal">Quitar calibración</button></div>
-<p class="note">Hazlo nada más encordarla: mide (mínimo 3 golpes) y pulsa calibrar. Desde entonces esa raqueta te dirá la tensión en "kilos de tu máquina" y cuánto ha perdido.</p>
+<h2>Escalas de kilos</h2>
+<label for="scs">Escala</label>
+<select id="scs"></select>
+<div class="grid" style="margin-top:12px">
+<div><label for="pk">Kilos en esa escala</label><input id="pk" type="number" inputmode="decimal" step="0.1" min="5" max="45" placeholder="Ej. 30"></div>
+<div><label for="pf">Hercios</label><input id="pf" type="number" inputmode="decimal" step="1" min="200" max="1200" placeholder="La medida actual"></div>
+</div>
+<div class="row"><button class="pri" id="addp">Añadir punto</button></div>
+<p class="note">Un punto es una pareja «hercios = kilos». En «Mi máquina», pon a cuánto tenías la rueda y mide nada más encordar. En otra escala (Decathlon, una tienda…), mide la raqueta y pon los kilos que te digan. Si dejas los hercios vacíos, uso la medida de arriba. Con un punto ya da una aproximación; con más, afina. Primero usa los puntos de la misma raqueta; si no hay, los de raquetas con el mismo patrón y cabeza parecida; si tampoco, todos.</p>
+<ul class="lst" id="pts"></ul>
+<div class="grid" style="margin-top:16px">
+<div style="grid-column:1/-1"><label for="scn">Nueva escala (nombre)</label><input id="scn" type="text" placeholder="Ej. Decathlon, Corte Inglés, Pepito"></div>
+</div>
+<div class="row"><button id="addsc">Crear escala</button><button id="delsc">Borrar esta escala</button></div>
 </div>
 
 <div class="card">
 <h2>Historial de esta raqueta</h2>
-<ul id="hist"></ul>
+<ul class="lst" id="hist"></ul>
 </div>
 
 <div class="card">
@@ -95,16 +104,17 @@ ol li{margin-bottom:6px}
 <div class="grid">
 <div style="grid-column:1/-1"><label for="fn">Nombre</label><input id="fn" type="text" placeholder="Ej. Pure Aero de Vicente"></div>
 <div><label for="fh">Cabeza (pulgadas²)</label><input id="fh" type="number" inputmode="decimal" step="1" min="80" max="135"></div>
+<div><label for="fp">Patrón</label><input id="fp" type="text" placeholder="Ej. 16x19"></div>
 <div><label for="fg">Calibre (mm)</label><input id="fg" type="number" inputmode="decimal" step="0.01" min="1.10" max="1.45"></div>
-<div style="grid-column:1/-1"><label for="fm">Tipo de cuerda</label><select id="fm">
+<div><label for="fm">Tipo de cuerda</label><select id="fm">
 <option value="1.38">Monofilamento (poliéster)</option>
-<option value="1.26">Híbrido poliéster + multifilamento</option>
+<option value="1.26">Híbrido poli + multi</option>
 <option value="1.14">Multifilamento / sintética</option>
 <option value="1.30">Tripa natural</option>
 </select></div>
 </div>
 <div class="row"><button class="pri" id="sv">Guardar cambios</button><button id="nw">Raqueta nueva</button><button id="del">Borrar</button></div>
-<p class="note">645 cm² = 100 pulgadas². El calibre y el tipo de cuerda solo importan si no has calibrado.</p>
+<p class="note">645 cm² = 100 pulgadas². El patrón y la cabeza sirven para usar los puntos de raquetas parecidas. El calibre y el tipo de cuerda solo se usan para el «cálculo teórico».</p>
 </div>
 
 <div class="card">
@@ -117,7 +127,7 @@ ol li{margin-bottom:6px}
 </ol>
 </div>
 
-<p class="note" style="text-align:center">Versión 1</p>
+<p class="note" style="text-align:center"><a href="../" style="color:inherit">← Coquelab</a> · Versión 2</p>
 </section>
 
 <script>
@@ -126,9 +136,17 @@ const $=id=>document.getElementById(id);
 const KEY='tension-v1',G=9.80665,K=1.45;
 let st;
 try{st=JSON.parse(localStorage.getItem(KEY))}catch(e){}
-if(!st||!Array.isArray(st.r)||!st.r.length){st={r:[{id:'r1',name:'Raqueta 1',head:100,gauge:1.25,mat:1.38,cal:null,hist:[]}],cur:'r1'}}
+if(!st||!Array.isArray(st.r)||!st.r.length){st={r:[{id:'r1',name:'Raqueta 1',head:100,gauge:1.25,mat:1.38,pat:'',cal:null,hist:[]}],cur:'r1'}}
+// escalas: la de la máquina siempre existe; las calibraciones antiguas pasan a ser puntos de «Mi máquina»
+if(!Array.isArray(st.sc)){
+  st.sc=[{id:'maq',name:'Mi máquina',pts:[]}];
+  for(const r of st.r)if(r.cal){st.sc[0].pts.push({d:r.cal.d,f:r.cal.f,kg:r.cal.t,rid:r.id,rn:r.name,pat:r.pat||'',head:r.head});r.cal=null}
+}
+if(!st.ssel||!st.sc.some(s=>s.id===st.ssel))st.ssel=st.sc[0].id;
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+save();
 const cur=()=>st.r.find(x=>x.id===st.cur)||st.r[0];
+const scale=()=>st.sc.find(s=>s.id===st.ssel)||st.sc[0];
 let taps=[];
 
 /* --- cálculo --- */
@@ -144,28 +162,47 @@ function result(){
   const t=useTaps();if(t.length<1)return null;
   const f=median(t),r=cur();
   const spread=t.length>1?(Math.max(...t)-Math.min(...t))/f:1;
-  const phys=physKg(r,f);
-  const kg=r.cal?r.cal.t*Math.pow(f/r.cal.f,2):phys;
-  return{f,kg,phys,spread,n:t.length};
+  return{f,phys:physKg(r,f),spread,n:t.length};
 }
 function quality(s,n){if(n<3)return'faltan golpes';if(s<0.012)return'buena';if(s<0.03)return'regular';return'mala'}
+const normPat=p=>String(p||'').toLowerCase().replace(/\s/g,'').replace('×','x');
+// pasa hercios a kilos de una escala con sus puntos (la tensión va con el cuadrado de los hercios)
+function conv(sc,r,f){
+  const all=sc.pts;if(!all.length)return null;
+  let set=all.filter(p=>p.rid===r.id),basis='con esta raqueta';
+  if(!set.length&&normPat(r.pat)){set=all.filter(p=>normPat(p.pat)===normPat(r.pat)&&Math.abs((p.head||100)-r.head)<=5);basis='raquetas '+r.pat}
+  if(!set.length){set=all;basis='otras raquetas, aproximado'}
+  const x=set.map(p=>p.f*p.f),y=set.map(p=>p.kg);
+  let kg=null;
+  if(set.length>=2&&(Math.max(...x)-Math.min(...x))/Math.max(...x)>0.04){
+    const mx=x.reduce((a,b)=>a+b)/x.length,my=y.reduce((a,b)=>a+b)/y.length;
+    let sxy=0,sxx=0;for(let i=0;i<x.length;i++){sxy+=(x[i]-mx)*(y[i]-my);sxx+=(x[i]-mx)**2}
+    const b=sxy/sxx;if(b>0)kg=my+b*(f*f-mx);
+  }
+  if(kg==null){const k=y.reduce((a,v,i)=>a+v/x[i],0)/x.length;kg=k*f*f}
+  return{kg,n:set.length,basis};
+}
+const n1=v=>v.toFixed(1).replace('.',',');
 
 /* --- pintar --- */
 function draw(){
-  const r=cur(),res=result();
+  const r=cur(),res=result(),sc=scale();
   $('rsel').innerHTML=st.r.map(x=>`<option value="${x.id}">${esc(x.name)}</option>`).join('');
   $('rsel').value=r.id;
   if(res){
-    $('kg').textContent=res.kg.toFixed(1);
-    $('lab').textContent=(r.cal?'Tensión en kilos de tu máquina':'Tensión estimada')+' · '+res.f.toFixed(0)+' Hz';
-    let s='Precisión: '+quality(res.spread,res.n)+' ('+res.n+' golpe'+(res.n>1?'s':'')+')';
-    if(r.cal){const loss=r.cal.t-res.kg;s+=' · '+(loss>=0?'ha perdido ':'ha ganado ')+Math.abs(loss).toFixed(1)+' kg ('+Math.abs(100*loss/r.cal.t).toFixed(0)+'%)'}
-    $('sub').textContent=s;
-  }else{$('kg').textContent='--';$('lab').textContent=listening?'Escuchando… da golpecitos en el cordaje':'Da golpecitos en el cordaje';$('sub').textContent=''}
+    $('hz').textContent=res.f.toFixed(0);
+    $('lab').textContent='Precisión: '+quality(res.spread,res.n)+' ('+res.n+' golpe'+(res.n>1?'s':'')+')';
+    $('sub').textContent='Cálculo teórico: '+n1(res.phys)+' kg';
+    $('scl').innerHTML=st.sc.map(s=>{const c=conv(s,r,res.f);return c?`<li><span>${esc(s.name)}<br>${c.n} punto${c.n>1?'s':''} · ${esc(c.basis)}</span><b>${n1(c.kg)} kg</b></li>`:''}).join('');
+  }else{$('hz').textContent='--';$('lab').textContent=listening?'Escuchando… da golpecitos en el cordaje':'Da golpecitos en el cordaje';$('sub').textContent='';$('scl').innerHTML=''}
   $('taps').innerHTML=taps.slice(-7).map(f=>`<span>${f.toFixed(0)} Hz</span>`).join('');
-  $('fn').value=r.name;$('fh').value=r.head;$('fg').value=r.gauge;$('fm').value=String(r.mat);
-  $('calst').textContent=r.cal?`Calibrada a ${r.cal.t} kg (${r.cal.f.toFixed(0)} Hz) el ${fmt(r.cal.d)}.`:'Sin calibrar: la tensión es una estimación por cálculo, como en otras apps.';
-  $('hist').innerHTML=r.hist.length?r.hist.slice().reverse().map((h,i)=>`<li><span>${fmt(h.d)}</span><span><b>${h.t.toFixed(1)}</b> kg · ${h.f.toFixed(0)} Hz</span><button data-i="${r.hist.length-1-i}" aria-label="Borrar medida">Borrar</button></li>`).join(''):'<li><span>Aún no hay medidas guardadas.</span></li>';
+  $('fn').value=r.name;$('fh').value=r.head;$('fg').value=r.gauge;$('fm').value=String(r.mat);$('fp').value=r.pat||'';
+  $('scs').innerHTML=st.sc.map(s=>`<option value="${s.id}">${esc(s.name)} (${s.pts.length})</option>`).join('');$('scs').value=sc.id;
+  $('pf').placeholder=res?'Actual: '+res.f.toFixed(0):'La medida actual';
+  $('pts').innerHTML=sc.pts.length?sc.pts.map((p,i)=>({p,i})).sort((a,b)=>a.p.f-b.p.f).map(({p,i})=>`<li><span><b>${p.f.toFixed(0)} Hz = ${n1(p.kg)} kg</b><small>${esc(p.rn||'')}${p.pat?' · '+esc(p.pat):''} · ${fmt(p.d)}</small></span><button data-p="${i}" aria-label="Borrar punto">Borrar</button></li>`).join(''):'<li><span>Esta escala aún no tiene puntos.</span></li>';
+  $('delsc').disabled=sc.id==='maq';
+  const ms=st.sc.find(s=>s.pts.length);
+  $('hist').innerHTML=r.hist.length?r.hist.slice().reverse().map((h,i)=>{const c=ms&&conv(ms,r,h.f);return `<li><span><b>${h.f.toFixed(0)} Hz</b>${c?' · '+esc(ms.name)+' ≈ '+n1(c.kg)+' kg':''}<small>${fmt(h.d)}</small></span><button data-i="${r.hist.length-1-i}" aria-label="Borrar medida">Borrar</button></li>`}).join(''):'<li><span>Aún no hay medidas guardadas.</span></li>';
 }
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function fmt(d){const x=new Date(d);return x.toLocaleDateString('es-ES',{day:'numeric',month:'short',year:'2-digit'})+' '+x.toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'})}
@@ -200,6 +237,7 @@ function analyse(buf,sr){
   return(best+off)*sr/N;
 }
 window.__analyse=analyse;
+window.__tap=f=>{taps.push(f);draw()};
 
 /* --- micrófono --- */
 let ctx,stream,proc,listening=false,floor=0.002,cap=null,cool=0;
@@ -246,26 +284,36 @@ function stop(){
 $('go').addEventListener('click',()=>listening?stop():start());
 $('reset').addEventListener('click',()=>{taps=[];msg('');draw()});
 $('keep').addEventListener('click',()=>{const res=result();if(!res||res.n<3){msg('Necesito al menos 3 golpes');return}
-  cur().hist.push({d:Date.now(),f:res.f,t:res.kg});save();msg('Medida guardada');draw()});
+  cur().hist.push({d:Date.now(),f:res.f,t:res.phys});save();msg('Medida guardada');draw()});
 $('rsel').addEventListener('change',e=>{st.cur=e.target.value;save();draw()});
 $('sv').addEventListener('click',()=>{const r=cur();
   r.name=$('fn').value.trim()||r.name;
   const h=parseFloat($('fh').value),g=parseFloat($('fg').value);
-  if(h>=60&&h<=140)r.head=h;if(g>=1&&g<=1.5)r.gauge=g;r.mat=parseFloat($('fm').value);
+  if(h>=60&&h<=140)r.head=h;if(g>=1&&g<=1.5)r.gauge=g;r.mat=parseFloat($('fm').value);r.pat=$('fp').value.trim().slice(0,12);
   save();msg('Raqueta guardada');draw()});
 $('nw').addEventListener('click',()=>{const r=cur(),id='r'+Date.now();
-  st.r.push({id,name:'Raqueta '+(st.r.length+1),head:r.head,gauge:r.gauge,mat:r.mat,cal:null,hist:[]});st.cur=id;taps=[];save();msg('Raqueta nueva creada: cámbiale el nombre abajo');draw()});
+  st.r.push({id,name:'Raqueta '+(st.r.length+1),head:r.head,gauge:r.gauge,mat:r.mat,pat:r.pat||'',cal:null,hist:[]});st.cur=id;taps=[];save();msg('Raqueta nueva creada: cámbiale el nombre abajo');draw()});
 let delArm=0;
 $('del').addEventListener('click',()=>{
   if(st.r.length<2){msg('No puedes borrar la única raqueta');return}
   if(Date.now()-delArm>4000){delArm=Date.now();$('del').textContent='¿Seguro? Pulsa otra vez';setTimeout(()=>$('del').textContent='Borrar',4000);return}
   st.r=st.r.filter(x=>x.id!==st.cur);st.cur=st.r[0].id;taps=[];save();$('del').textContent='Borrar';msg('Raqueta borrada');draw()});
-$('cal').addEventListener('click',()=>{const t=parseFloat($('ct').value),res=result();
-  if(!(t>=10&&t<=35)){msg('Pon la tensión de la máquina (entre 10 y 35 kg)');return}
-  if(!res||res.n<3){msg('Primero mide con al menos 3 golpes');return}
-  cur().cal={f:res.f,t,d:Date.now()};save();msg('Raqueta calibrada');draw()});
-$('uncal').addEventListener('click',()=>{cur().cal=null;save();msg('Calibración quitada');draw()});
 $('hist').addEventListener('click',e=>{const i=e.target.dataset&&e.target.dataset.i;if(i===undefined)return;cur().hist.splice(+i,1);save();draw()});
+/* --- escalas --- */
+$('scs').addEventListener('change',e=>{st.ssel=e.target.value;save();draw()});
+$('addp').addEventListener('click',()=>{
+  const kg=parseFloat(String($('pk').value).replace(',','.'));let f=parseFloat($('pf').value);
+  if(!(kg>=5&&kg<=45)){msg('Pon los kilos (entre 5 y 45)');return}
+  if(!(f>=200&&f<=1200)){const res=result();if(!res||res.n<3){msg('Mide primero con al menos 3 golpes, o escribe los hercios');return}f=res.f}
+  const r=cur();scale().pts.push({d:Date.now(),f,kg,rid:r.id,rn:r.name,pat:r.pat||'',head:r.head});
+  $('pk').value='';$('pf').value='';save();msg('Punto añadido a «'+scale().name+'»: '+f.toFixed(0)+' Hz = '+n1(kg)+' kg');draw()});
+$('pts').addEventListener('click',e=>{const i=e.target.dataset&&e.target.dataset.p;if(i===undefined)return;scale().pts.splice(+i,1);save();draw()});
+$('addsc').addEventListener('click',()=>{const n=$('scn').value.trim().slice(0,40);if(!n){msg('Escribe el nombre de la escala');return}
+  const id='s'+Date.now();st.sc.push({id,name:n,pts:[]});st.ssel=id;$('scn').value='';save();msg('Escala «'+n+'» creada');draw()});
+let scArm=0;
+$('delsc').addEventListener('click',()=>{const sc=scale();if(sc.id==='maq')return;
+  if(Date.now()-scArm>4000){scArm=Date.now();$('delsc').textContent='¿Seguro? Pulsa otra vez';setTimeout(()=>$('delsc').textContent='Borrar esta escala',4000);return}
+  st.sc=st.sc.filter(s=>s.id!==sc.id);st.ssel=st.sc[0].id;save();$('delsc').textContent='Borrar esta escala';msg('Escala borrada');draw()});
 /* --- importar medidas desde un enlace (#i=...) --- */
 function importar(h){
   if(!h.startsWith('#i='))return 0;
@@ -275,7 +323,7 @@ function importar(h){
     const id=String(id0).replace(/[^a-z0-9]/gi,'');
     if(!id||!(head>=60&&head<=140)||!(gauge>=1&&gauge<=1.5)||!(mat>1&&mat<2)||!Array.isArray(hist))continue;
     let r=st.r.find(x=>x.id===id);
-    if(!r){r={id,name:String(name).slice(0,60),head,gauge,mat,cal:null,hist:[]};st.r.push(r)}
+    if(!r){r={id,name:String(name).slice(0,60),head,gauge,mat,pat:'',cal:null,hist:[]};st.r.push(r)}
     first=first||id;
     for(const [d,f,t] of hist){
       if(!(d>0&&f>0&&t>0)||r.hist.some(x=>x.d===d))continue;
