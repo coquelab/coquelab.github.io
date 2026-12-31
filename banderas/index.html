@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Banderas</title>
+<meta name="theme-color" content="#12324a">
+<link rel="preconnect" href="https://flagcdn.com">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#e9eff3,#0d1b26);--card:light-dark(#fff,#162a39);--ink:light-dark(#12324a,#eaf2f7);--mut:light-dark(#516b7d,#9db4c3);--line:light-dark(#c5d3dc,#2c4658);--ok:light-dark(#11734a,#5fd39b);--no:light-dark(#b3261e,#ff9b91);--navy:#12324a;--sun:#ffc93c}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 17px/1.45 "Bricolage Grotesque",system-ui,sans-serif}
+button,input,select{font:inherit;color:inherit}
+button{min-height:48px;border:0;border-radius:12px;padding:8px 16px;font-weight:700;cursor:pointer;background:var(--card);touch-action:manipulation}
+:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+header{background:var(--navy);color:#fff;padding:12px 16px 0}
+.in{max-width:620px;margin:0 auto}
+.top{display:flex;align-items:center;gap:12px;justify-content:space-between}
+h1{margin:0;font-size:24px;font-weight:800;letter-spacing:-.02em}
+#zona{min-height:44px;border-radius:12px;border:1px solid #ffffff55;background:#ffffff1a;color:#fff;padding:0 10px;max-width:190px}
+#zona option{color:#000}
+.bar{height:6px;border-radius:3px;background:#ffffff2e;margin:12px 0 6px;overflow:hidden}
+#fill{height:100%;width:0;background:var(--sun);transition:width .4s}
+.nums{display:flex;justify-content:space-between;font-size:14px;color:#d5e3ec}
+nav{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-top:10px}
+nav button{background:transparent;color:#d5e3ec;border-radius:12px 12px 0 0;padding:8px 2px;font-size:15px}
+nav button[aria-pressed=true]{background:var(--bg);color:var(--ink)}
+main{max-width:620px;margin:0 auto;padding:18px 16px 40px}
+.pole{position:relative;padding-left:14px;width:fit-content;margin:0 auto 16px}
+.pole::before{content:"";position:absolute;left:0;top:-8px;bottom:-14px;width:6px;border-radius:3px;background:linear-gradient(90deg,#8ea3b1,#dfe8ee 45%,#7d93a2)}
+.pole img{display:block;height:min(190px,28svh);width:auto;max-width:calc(100vw - 60px);object-fit:contain;box-shadow:0 0 0 1px var(--line),0 8px 20px #0002}
+#ask{text-align:center;font-size:26px;font-weight:800;line-height:1.15;margin:4px 0 18px;text-wrap:balance}
+#txt{width:100%;min-height:56px;border-radius:12px;border:2px solid var(--line);background:var(--card);padding:0 14px;font-size:20px;font-weight:700}
+#txt::placeholder{color:var(--mut);font-weight:500}
+.row{display:flex;gap:10px;margin-top:10px}.row button{flex:1}
+.pri{background:var(--sun);color:#12324a}
+.ops{display:grid;gap:10px}
+.ops.fl{grid-template-columns:1fr 1fr}
+.ops button{border:2px solid var(--line);min-height:54px}
+.ops.fl button{padding:12px;display:grid;place-items:center;gap:6px;align-content:center}
+.ops.fl img{height:84px;width:auto;max-width:100%;object-fit:contain;box-shadow:0 0 0 1px var(--line)}
+.ops button:disabled{cursor:default;opacity:1}
+.ops .good{border-color:var(--ok);color:var(--ok)}.ops .bad{border-color:var(--no);color:var(--no)}
+#res{margin-top:16px;border-radius:12px;background:var(--card);padding:14px 16px}
+#res b{display:block;font-size:22px;font-weight:800;line-height:1.2}
+#res .k{font-weight:700}.k.ok{color:var(--ok)}.k.no{color:var(--no)}
+#res p{margin:4px 0 0;color:var(--mut);font-size:15px}
+.minis{display:flex;flex-wrap:wrap;gap:12px;margin-top:10px}
+.minis figure{margin:0;font-size:13px;color:var(--mut);max-width:110px}
+.minis img{display:block;height:44px;width:auto;box-shadow:0 0 0 1px var(--line);margin-bottom:3px}
+#next{width:100%;margin-top:12px}
+.leg{color:var(--mut);font-size:15px;margin:0 0 14px}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:10px}
+#grid button{padding:8px 6px;font-size:13px;line-height:1.2;font-weight:500;display:grid;gap:6px;justify-items:center;align-content:start;border:2px solid transparent}
+#grid img{height:42px;width:auto;max-width:100%;object-fit:contain;box-shadow:0 0 0 1px var(--line)}
+#grid .d{display:flex;gap:3px}#grid .d i{width:9px;height:9px;border-radius:50%;background:var(--line)}#grid .d i.on{background:var(--ok)}
+#wipe{margin-top:22px;width:100%;color:var(--no);background:transparent;border:1px solid var(--line)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header><div class="in">
+<div class="top"><h1>Banderas</h1><select id="zona" aria-label="Zona del mundo"></select></div>
+<div class="bar"><div id="fill"></div></div>
+<div class="nums"><span id="dom"></span><span id="racha"></span></div>
+<nav id="tabs"><button data-m="w">Escribir</button><button data-m="c">Elegir</button><button data-m="s">Parecidas</button><button data-m="p">Progreso</button></nav>
+</div></header>
+<main>
+<div id="game">
+<div class="pole" id="pole"><img id="flag" alt="Bandera que tienes que adivinar"></div>
+<div id="ask"></div>
+<form id="form" autocomplete="off">
+<input id="txt" type="text" aria-label="Nombre del país" placeholder="¿Qué país es?" autocapitalize="words" autocorrect="off" spellcheck="false" enterkeyhint="done">
+<div class="row" id="btns"><button type="button" id="idk">No lo sé</button><button class="pri">Comprobar</button></div>
+</form>
+<div id="ops" class="ops"></div>
+<div id="res" role="status" hidden></div>
+<button id="next" class="pri" hidden>Siguiente</button>
+</div>
+<div id="prog" hidden><p class="leg">Tres puntos verdes: dominada. Toca una bandera para ver cómo se llama.</p><div id="grid"></div><button id="wipe">Empezar de cero</button></div>
+</main>
+<script>
+/* código|nombre|zona|otros nombres válidos */
+const RAW=`es|España|E
+fr|Francia|E
+it|Italia|E
+de|Alemania|E
+gb|Reino Unido|E|gran bretaña,inglaterra,uk
+pt|Portugal|E
+us|Estados Unidos|M|eeuu,ee uu,usa,estados unidos de america
+br|Brasil|M
+ar|Argentina|M
+jp|Japón|A
+cn|China|A
+ca|Canadá|M
+mx|México|M|mejico
+ch|Suiza|E
+gr|Grecia|E
+se|Suecia|E
+ru|Rusia|E
+tr|Turquía|A|turkiye
+nl|Países Bajos|E|holanda
+be|Bélgica|E
+ie|Irlanda|E
+no|Noruega|E
+dk|Dinamarca|E
+fi|Finlandia|E
+pl|Polonia|E
+at|Austria|E
+ua|Ucrania|E
+ma|Marruecos|F
+au|Australia|O
+in|India|A
+kr|Corea del Sur|A|corea,republica de corea
+za|Sudáfrica|F
+co|Colombia|M
+cl|Chile|M
+pe|Perú|M
+uy|Uruguay|M
+ve|Venezuela|M
+cu|Cuba|M
+eg|Egipto|F
+il|Israel|A
+nz|Nueva Zelanda|O|nueva zelandia
+ro|Rumanía|E|rumania
+hr|Croacia|E
+cz|Chequia|E|republica checa
+hu|Hungría|E
+rs|Serbia|E
+bg|Bulgaria|E
+is|Islandia|E
+sa|Arabia Saudí|A|arabia saudita,arabia
+qa|Catar|A|qatar
+ae|Emiratos Árabes Unidos|A|emiratos,emiratos arabes,eau
+ir|Irán|A
+iq|Irak|A|iraq
+ng|Nigeria|F
+sn|Senegal|F
+cm|Camerún|F
+jm|Jamaica|M
+ec|Ecuador|M
+bo|Bolivia|M
+py|Paraguay|M
+cr|Costa Rica|M
+pa|Panamá|M
+do|República Dominicana|M|dominicana
+th|Tailandia|A
+vn|Vietnam|A
+id|Indonesia|A
+ph|Filipinas|A
+kp|Corea del Norte|A
+pk|Pakistán|A
+va|Ciudad del Vaticano|E|vaticano,santa sede
+ad|Andorra|E
+mc|Mónaco|E
+sk|Eslovaquia|E
+si|Eslovenia|E
+ba|Bosnia y Herzegovina|E|bosnia
+al|Albania|E
+lu|Luxemburgo|E
+mt|Malta|E
+cy|Chipre|E
+ee|Estonia|E
+lv|Letonia|E
+lt|Lituania|E
+by|Bielorrusia|E|belarus
+md|Moldavia|E|moldova
+me|Montenegro|E
+mk|Macedonia del Norte|E|macedonia
+xk|Kosovo|E|kosova
+sm|San Marino|E
+li|Liechtenstein|E
+dz|Argelia|F
+tn|Túnez|F
+ke|Kenia|F|kenya
+gh|Ghana|F
+ci|Costa de Marfil|F
+et|Etiopía|F
+ml|Malí|F
+ao|Angola|F
+gt|Guatemala|M
+hn|Honduras|M
+sv|El Salvador|M
+ni|Nicaragua|M
+ht|Haití|M
+my|Malasia|A
+sg|Singapur|A
+tw|Taiwán|A
+ps|Palestina|A
+sy|Siria|A
+lb|Líbano|A
+jo|Jordania|A
+kw|Kuwait|A
+af|Afganistán|A
+np|Nepal|A
+bd|Bangladés|A|bangladesh
+lk|Sri Lanka|A
+ge|Georgia|A
+am|Armenia|A
+az|Azerbaiyán|A
+kz|Kazajistán|A|kazajstan
+ly|Libia|F
+sd|Sudán|F
+gq|Guinea Ecuatorial|F
+cv|Cabo Verde|F
+cd|República Democrática del Congo|F|rd congo,r d congo,rdc,congo kinshasa,congo democratico
+cg|República del Congo|F|congo,congo brazzaville
+tz|Tanzania|F
+ug|Uganda|F
+mz|Mozambique|F
+mg|Madagascar|F
+na|Namibia|F
+zw|Zimbabue|F|zimbabwe
+zm|Zambia|F
+rw|Ruanda|F|rwanda
+so|Somalia|F
+ne|Níger|F
+td|Chad|F
+gn|Guinea|F|guinea conakry
+gw|Guinea-Bisáu|F|guinea bissau
+bf|Burkina Faso|F|burkina
+bj|Benín|F
+tg|Togo|F
+ga|Gabón|F
+gm|Gambia|F
+sl|Sierra Leona|F
+lr|Liberia|F
+mr|Mauritania|F
+er|Eritrea|F
+dj|Yibuti|F|djibouti
+ss|Sudán del Sur|F
+bi|Burundi|F
+cf|República Centroafricana|F|centroafrica
+mw|Malaui|F|malawi
+bw|Botsuana|F|botswana
+ls|Lesoto|F|lesotho
+sz|Esuatini|F|suazilandia,swazilandia,eswatini
+mu|Mauricio|F
+sc|Seychelles|F
+km|Comoras|F|comores
+st|Santo Tomé y Príncipe|F|santo tome
+om|Omán|A
+ye|Yemen|A
+bh|Baréin|A|bahrein,bahrain
+mn|Mongolia|A
+kh|Camboya|A
+la|Laos|A
+mm|Birmania|A|myanmar
+bt|Bután|A
+mv|Maldivas|A
+bn|Brunéi|A
+tl|Timor Oriental|A|timor leste,timor
+uz|Uzbekistán|A
+tm|Turkmenistán|A
+kg|Kirguistán|A
+tj|Tayikistán|A
+bz|Belice|M
+bs|Bahamas|M
+bb|Barbados|M
+tt|Trinidad y Tobago|M|trinidad
+gy|Guyana|M
+sr|Surinam|M
+ag|Antigua y Barbuda|M|antigua
+dm|Dominica|M
+gd|Granada|M|grenada
+kn|San Cristóbal y Nieves|M|san cristobal
+lc|Santa Lucía|M
+vc|San Vicente y las Granadinas|M|san vicente
+fj|Fiyi|O|fiji
+pg|Papúa Nueva Guinea|O|papua
+ws|Samoa|O
+to|Tonga|O
+vu|Vanuatu|O
+sb|Islas Salomón|O
+ki|Kiribati|O
+fm|Micronesia|O
+mh|Islas Marshall|O
+pw|Palaos|O|palau
+nr|Nauru|O
+tv|Tuvalu|O`;
+const SIM='td ro md ad|id mc pl sg|ie ci it|nl lu py|au nz fj tv|no is dk fi se|si sk ru rs|ec co ve|ml gn sn cm|ye eg iq sy|in ne|sv ni hn gt ar|qa bh|pw bd jp|tr tn|lv at pe lb|gh bo et bj|mx it|hu bg tj ir|my us lr|jo ps kw ae sd|th cr|kp cu|ng nf|cz ph|ma vn cn|gb au nz|cg cm bj|gw gh st tg|sl uz ga|pk mr dz tm|lt mm et|ee bw|be de td|hr py nl|cl cz cu|pa do|mn mm|so fm|zw ug|mz ss za|ke mw ss|gr uy il|al me|ge ch dk|kz pw|vc bb|lc bs|mv bd|am co|bi jm|sz ke ls|cf mu|ao pg|ws tw|kn tz na|tt dm|va cy|ba xk|mt mc|sa pk|om bg|la th|np qa|ua pw|es ad|pt fr';
+const Z={'*':'Todo el mundo',E:'Europa',A:'Asia',F:'África',M:'América',O:'Oceanía'};
+const P=RAW.split('\n').map(l=>{const [c,n,z,a]=l.split('|');return{c,n,z,a:a?a.split(','):[]}});
+const BY=Object.fromEntries(P.map(p=>[p.c,p]));
+const LIKE={};SIM.split('|').forEach(g=>{const m=g.split(' ').filter(c=>BY[c]);m.forEach(c=>{LIKE[c]=[...new Set([...(LIKE[c]||[]),...m.filter(x=>x!==c)])]})});
+const $=id=>document.getElementById(id),KEY='banderas-v1',MAX=3;
+let st={l:{},z:'*',m:'w',r:0,b:0};
+try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.l)st=Object.assign(st,s)}catch(e){}
+if(!Z[st.z])st.z='*';
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+const src=c=>`https://flagcdn.com/w640/${c}.png`,mini=c=>`https://flagcdn.com/w160/${c}.png`;
+const shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const zone=()=>P.filter(p=>st.z==='*'||p.z===st.z);
+
+/* --- comparar lo escrito --- */
+const norm=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').split(' ').filter(w=>w&&!['de','del','y','e','la','el','los','las','islas','isla'].includes(w)).join(' ');
+P.forEach(p=>p.k=[p.n,...p.a].map(norm));
+function lev(a,b){let r=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){let d=r[0];r[0]=i;for(let j=1;j<=b.length;j++){const t=r[j];r[j]=Math.min(r[j]+1,r[j-1]+1,d+(a[i-1]===b[j-1]?0:1));d=t}}return r[b.length]}
+function guess(s){
+  const g=norm(s);if(!g)return null;
+  const ex=P.find(p=>p.k.includes(g));if(ex)return ex;
+  let best=null,bd=9,tie=false;
+  for(const p of P)for(const k of p.k){const d=lev(g,k),lim=k.length>=9?2:k.length>=5?1:0;if(d>lim)continue;if(d<bd){bd=d;best=p;tie=false}else if(d===bd&&p!==best)tie=true}
+  return tie?null:best;
+}
+
+/* --- qué bandera toca --- */
+let cur=null,last=[],done=false,timer=0;
+function pick(){
+  let z=zone();if(st.m==='s')z=z.filter(p=>LIKE[p.c]);
+  const lv=p=>st.l[p.c];
+  let act=z.filter(p=>lv(p)!==undefined&&lv(p)<MAX);
+  const top=z.filter(p=>lv(p)>=MAX);
+  act=act.concat(z.filter(p=>lv(p)===undefined).slice(0,Math.max(0,10-act.length)));
+  let pool=(!act.length||(top.length>5&&Math.random()<.12))?top:act;
+  const f=pool.filter(p=>!last.includes(p.c));if(f.length)pool=f;else{const g=z.filter(p=>!last.includes(p.c));if(g.length)pool=g}
+  const w=pool.map(p=>lv(p)===0?4:lv(p)===undefined?2:1);let x=Math.random()*w.reduce((a,b)=>a+b,0),i=0;
+  while(i<pool.length-1&&(x-=w[i])>0)i++;
+  return pool[i];
+}
+function near(p,n){const s=shuf(LIKE[p.c]||[]),r=shuf(P.filter(q=>q.z===p.z&&q!==p)).map(q=>q.c);return[...new Set([...s,...r])].slice(0,n).map(c=>BY[c])}
+
+function head(){
+  const z=zone(),d=z.filter(p=>st.l[p.c]>=MAX).length;
+  $('fill').style.width=100*d/z.length+'%';$('dom').textContent=d+' de '+z.length+' dominadas';
+  $('racha').textContent='Racha '+st.r+' · Récord '+st.b;
+  document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===st.m));
+}
+function round(){
+  clearTimeout(timer);head();
+  const p=st.m==='p';$('game').hidden=p;$('prog').hidden=!p;if(p){grid();return}
+  done=false;cur=pick();last.push(cur.c);if(last.length>3)last.shift();
+  $('res').hidden=true;$('next').hidden=true;
+  const s=st.m==='s',w=st.m==='w';
+  $('pole').hidden=s;$('ask').hidden=!s;$('form').hidden=!w;$('btns').hidden=false;$('ops').hidden=w;
+  if(!s){$('flag').removeAttribute('src');$('flag').src=src(cur.c)}else $('ask').textContent='¿Cuál es la de '+cur.n+'?';
+  if(w){$('txt').value='';if(started)$('txt').focus({preventScroll:true})}
+  else{
+    const o=shuf([cur,...near(cur,3)]);$('ops').className='ops'+(s?' fl':'');
+    $('ops').innerHTML=o.map((q,i)=>`<button data-c="${q.c}"${s?` aria-label="Opción ${i+1}"`:''}>${s?`<img src="${src(q.c)}" alt="">`:q.n}</button>`).join('');
+  }
+}
+function answer(p){
+  if(done)return;done=true;started=true;
+  const ok=p===cur,old=st.l[cur.c];
+  st.l[cur.c]=ok?Math.min(MAX,old===undefined?(st.m==='w'?2:1):old+1):0;
+  st.r=ok?st.r+1:0;st.b=Math.max(st.b,st.r);save();head();
+  $('btns').hidden=true;
+  document.querySelectorAll('#ops button').forEach(b=>{b.disabled=true;if(b.dataset.c===cur.c)b.classList.add('good');else if(p&&b.dataset.c===p.c)b.classList.add('bad');if(st.m==='s')b.insertAdjacentHTML('beforeend',`<span>${BY[b.dataset.c].n}</span>`)});
+  let h=`<span class="k ${ok?'ok':'no'}">${ok?(st.l[cur.c]>=MAX&&old<MAX?'¡Dominada!':'¡Bien!'):'Era esta:'}</span><b>${cur.n}</b><p>${Z[cur.z]}</p>`;
+  if(st.m!=='s'){
+    const m=!ok&&p?[p]:(ok?[]:(LIKE[cur.c]||[]).slice(0,3).map(c=>BY[c]));
+    if(m.length)h+=`<p>${p?'La que has puesto es esta:':'No la confundas con:'}</p><div class="minis">${m.map(q=>`<figure><img src="${mini(q.c)}" alt="">${q.n}</figure>`).join('')}</div>`;
+  }
+  $('res').innerHTML=h;$('res').hidden=false;$('next').hidden=false;
+  if(ok)timer=setTimeout(round,1500);else $('next').scrollIntoView({block:'nearest'});
+}
+function grid(){
+  $('grid').innerHTML=zone().map(p=>{const l=st.l[p.c]||0;return`<button data-c="${p.c}" aria-label="Ver nombre"><img loading="lazy" src="${mini(p.c)}" alt=""><span class="d">${[1,2,3].map(i=>`<i class="${l>=i?'on':''}"></i>`).join('')}</span><span class="n" hidden>${p.n}</span></button>`}).join('');
+}
+let started=false;
+$('form').addEventListener('submit',e=>{e.preventDefault();if(done){round();return}
+  const s=$('txt').value;if(!s.trim())return;started=true;
+  const g=guess(s);
+  if(!g){$('res').innerHTML='<span class="k no">No reconozco ese país.</span><p>Míralo y prueba otra vez, o pulsa «No lo sé».</p>';$('res').hidden=false;return}
+  answer(g)});
+$('idk').addEventListener('click',()=>answer(null));
+$('ops').addEventListener('click',e=>{const b=e.target.closest('button');if(b)answer(BY[b.dataset.c])});
+$('next').addEventListener('click',round);
+$('tabs').addEventListener('click',e=>{const m=e.target.dataset.m;if(!m)return;st.m=m;save();round()});
+$('grid').addEventListener('click',e=>{const b=e.target.closest('button');if(b){const n=b.querySelector('.n');n.hidden=!n.hidden}});
+$('zona').innerHTML=Object.entries(Z).map(([k,v])=>`<option value="${k}">${v}</option>`).join('');$('zona').value=st.z;
+$('zona').addEventListener('change',e=>{st.z=e.target.value;last=[];save();round()});
+let arm=0;$('wipe').addEventListener('click',()=>{if(Date.now()-arm>4000){arm=Date.now();$('wipe').textContent='¿Seguro? Pulsa otra vez para borrar tu progreso';setTimeout(()=>$('wipe').textContent='Empezar de cero',4000);return}arm=0;st.l={};st.r=0;st.b=0;save();$('wipe').textContent='Empezar de cero';round()});
+round();
+</script>
+</body>
+</html>
