@@ -266,6 +266,33 @@ $('cal').addEventListener('click',()=>{const t=parseFloat($('ct').value),res=res
   cur().cal={f:res.f,t,d:Date.now()};save();msg('Raqueta calibrada');draw()});
 $('uncal').addEventListener('click',()=>{cur().cal=null;save();msg('Calibración quitada');draw()});
 $('hist').addEventListener('click',e=>{const i=e.target.dataset&&e.target.dataset.i;if(i===undefined)return;cur().hist.splice(+i,1);save();draw()});
+/* --- importar medidas desde un enlace (#i=...) --- */
+function importar(h){
+  if(!h.startsWith('#i='))return 0;
+  const inp=JSON.parse(decodeURIComponent(atob(h.slice(3).replace(/-/g,'+').replace(/_/g,'/'))));
+  let n=0,first='';
+  for(const [id0,name,head,gauge,mat,hist] of inp){
+    const id=String(id0).replace(/[^a-z0-9]/gi,'');
+    if(!id||!(head>=60&&head<=140)||!(gauge>=1&&gauge<=1.5)||!(mat>1&&mat<2)||!Array.isArray(hist))continue;
+    let r=st.r.find(x=>x.id===id);
+    if(!r){r={id,name:String(name).slice(0,60),head,gauge,mat,cal:null,hist:[]};st.r.push(r)}
+    first=first||id;
+    for(const [d,f,t] of hist){
+      if(!(d>0&&f>0&&t>0)||r.hist.some(x=>x.d===d))continue;
+      r.hist.push({d,f,t});n++;
+    }
+    r.hist.sort((a,b)=>a.d-b.d);
+  }
+  if(first){
+    st.r=st.r.filter(x=>!(x.id==='r1'&&x.name==='Raqueta 1'&&!x.cal&&!x.hist.length));
+    st.cur=first;save();
+  }
+  return n;
+}
+if(location.hash.startsWith('#i=')){
+  try{const n=importar(location.hash);msg(n?'Medidas importadas: '+n:'Esas medidas ya estaban guardadas')}catch(e){msg('El enlace de medidas no es válido')}
+  history.replaceState(null,'',location.pathname);
+}
 draw();
 }
 </script>
